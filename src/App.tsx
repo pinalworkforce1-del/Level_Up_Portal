@@ -646,14 +646,14 @@ export function App() {
   return (
     <main className="portal-shell opportunity-shell">
       <header className="portal-header city-header polished-hud">
-        <div className="brand"><span className="brand-mark">LU</span><div><strong>LEVEL UP</strong><span>{alternateWorld ? "OPPORTUNITY CITY" : "ORIGINAL WORLD"}</span></div></div>
+        <div className="brand"><span className="brand-mark">LU</span><div><strong>LEVEL UP</strong><span>OPPORTUNITY CITY</span></div></div>
         <div className="header-stats">
           <span><Trophy /> <b>{totalXp}</b> XP</span>
           <span><Check /> <b>{completedCount}/{CORE_SEQUENCE.length}</b> complete</span>
           <span className="cloud"><Cloud /> Cloud synced</span>
         </div>
         <div className="account-actions">
-          {altAvailable && <div className="world-choice" role="group" aria-label="Choose your world"><button type="button" aria-pressed={!alternateWorld} onClick={() => { if (alternateWorld) switchWorld(); }}>Original</button><button type="button" aria-pressed={alternateWorld} onClick={() => { if (!alternateWorld) switchWorld(); }}>Opportunity City</button></div>}
+          {altAvailable && <div className="world-choice" role="group" aria-label="Choose your environment"><button type="button" aria-pressed={!alternateWorld} onClick={() => { if (alternateWorld) switchWorld(); }}>Immersive</button><button type="button" aria-pressed={alternateWorld} onClick={() => { if (!alternateWorld) switchWorld(); }}>Classic</button></div>}
           {session && <>
           {PINAL_SMS_PILOT_ACTIVE && county === "Pinal" && !session.user.phone ? (
             <button type="button" className="icon-button" onClick={() => setPhoneSettingsOpen((open) => !open)}
@@ -668,7 +668,7 @@ export function App() {
       </header>
 
       <section className="city-intro" aria-label="Level Up journey status">
-        <div><p className="eyebrow">WELCOME, {name.toUpperCase()}</p><h1>{alternateWorld ? "Opportunity City" : "Original World"}</h1><p>Explore your world. Continue your journey.</p></div>
+        <div><p className="eyebrow">WELCOME, {name.toUpperCase()}</p><h1>Opportunity City</h1><p>Explore your world. Continue your journey.</p></div>
         <div className="journey-meter"><span>{seriesComplete ? "WORK READY SERIES COMPLETE" : "CURRENT PATH"}</span><strong>{currentPath}</strong><div><i style={{ width: `${Math.min(100, (completedCount / CORE_SEQUENCE.length) * 100)}%` }} /></div><b>{completedCount} OF {CORE_SEQUENCE.length} EXPERIENCES COMPLETE</b></div>
       </section>
 
@@ -719,7 +719,7 @@ export function App() {
         .alternate-world .secret-marker,.alternate-world .shadow-complete {left:50%;top:65%}
         .alternate-world .opportunity-map {object-fit:fill}
       `}</style>
-      <section className={`opportunity-stage${alternateWorld ? " alternate-world" : ""}`} aria-label={alternateWorld ? "Interactive Opportunity City map" : "Interactive Original World map"}>
+      <section className={`opportunity-stage${alternateWorld ? " alternate-world" : ""}`} aria-label={alternateWorld ? "Interactive Opportunity City map — Classic environment" : "Interactive Opportunity City map — Immersive environment"}>
         <img className="opportunity-map" src={alternateWorld ? ALT_WORLD_ASSET : `${ASSET}opportunity-city.png`} alt="Opportunity City with Discovery, Resume District, Interview Arena, First Day Challenge, Money Moves, Career Skill Tree, and Opportunity Plaza." />
         <div className="map-shade" aria-hidden="true" />
 
