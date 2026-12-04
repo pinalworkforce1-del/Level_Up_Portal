@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css?v=20261105-leadership-sign-hotspot">
   <script src="../career-tree-auth-gate.js?v=20261013-auth1"></script>
   <link rel="stylesheet" href="onboarding.css?v=1">
+  <link rel="stylesheet" href="environments.css?v=1">
 </head>
 <body>
   <header class="topbar">
@@ -16,12 +17,12 @@
       <strong>CAREER TREE</strong>
       <span class="freeplay-pill">FREEPLAY</span>
     </div>
-    <a class="city-link" href="../">← Opportunity City</a>
+    <div class="career-header-actions"><div id="careerEnvironment" class="career-environment" role="group" aria-label="Choose your environment" hidden><button type="button" data-environment="original" aria-pressed="true">Immersive</button><button type="button" data-environment="alternate" aria-pressed="false">Classic</button></div><a class="city-link" href="../">← Opportunity City</a></div>
   </header>
 
   <main class="map-page" aria-labelledby="pageTitle">
     <h1 id="pageTitle" class="sr-only">Career Tree</h1>
-    <p class="sr-only">Choose Discover Me, Explore Careers, Work and Life Plan, Career Quest, or Leadership Peak. You may explore in any order.</p>
+    <p class="sr-only">Start Here offers optional orientation and workforce connection. Choose Discover Me, Explore Careers, Work and Life Plan, Career Quest, or Leadership Peak. You may explore in any order.</p>
 
     <section class="map-shell" aria-label="Career Tree interactive map">
       <img id="careerTreeMapImage" class="career-map" src="assets/career-tree-map-v2.webp" alt="Career Tree map with five destinations: Discover Me, Explore Careers, Work + Life Plan, Career Quest, and Leadership Peak." draggable="false">
@@ -61,5 +62,6 @@
   </dialog>
   <script src="app.js?v=20261013-1"></script>
   <script src="onboarding.js?v=1"></script>
+  <script src="environments.js?v=1"></script>
 </body>
 </html>
