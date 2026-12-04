@@ -1,0 +1,24 @@
+/* Optional onboarding; no progression or auth changes. */
+.hotspot.journey-start{left:13%;top:84%;width:19%;height:15%;cursor:pointer;background:transparent;color:#fff;font:inherit;display:flex;align-items:flex-end;justify-content:center;padding:4px;border-radius:14px}
+.hotspot.journey-start b{font-size:clamp(.55rem,1.1vw,.85rem);background:#091633e8;border:1px solid #66e7ff99;border-radius:999px;padding:.3em .8em;box-shadow:0 0 14px #45deff66}
+.hotspot.journey-start span{bottom:auto;top:0}
+.destination-bar .onboarding-destination{font:inherit;color:var(--text);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:13px 14px;border:1px solid #ffc85a77;border-radius:16px;background:linear-gradient(145deg,#302544,#101a36)}
+.onboarding-destination:hover,.onboarding-destination:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#journeyOnboarding{width:min(860px,calc(100% - 24px));max-height:90dvh;overflow:auto;color:var(--text);background:linear-gradient(145deg,#0b1732,#161135);border:1px solid #6ee7ff66;border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 28px 90px #000a}
+#journeyOnboarding::backdrop{background:#020617c9;backdrop-filter:blur(4px)}
+#journeyOnboarding [hidden]{display:none!important}
+.journey-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.journey-heading small{color:var(--cyan);font-weight:800;letter-spacing:.1em}
+.journey-heading h2{margin:6px 0;font-size:clamp(1.6rem,4vw,2.3rem)}
+#journeyOnboarding p{color:var(--muted);line-height:1.5}
+#journeyOnboarding label{display:block;font-weight:700;margin:16px 0 8px}
+#journeyOnboarding select{width:100%;padding:12px;border-radius:10px;background:#0b1430;color:var(--text);border:1px solid #6ee7ff66;font:inherit}
+.journey-resource{margin-top:14px;border:1px solid #6ee7ff33;border-radius:14px;padding:16px;background:#0a1430}
+.journey-resource h3{margin:0;color:var(--cyan)}
+#journeyOnboarding button,#journeyOnboarding a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #6ee7ff77;border-radius:10px;background:#142b48;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;margin:4px 0}
+#journeyOnboarding button:focus-visible,#journeyOnboarding a:focus-visible,#journeyOnboarding select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#journeyClose{font-size:1.3rem!important;min-width:44px}
+#journeyFrame{display:block;width:100%;height:clamp(380px,65vh,700px);border:0;border-radius:10px;background:white}
+#journeyOnboarding .journey-optional{color:#71e5b7}
+#journeyContinue{width:100%}
+@media(max-width:620px){.hotspot.journey-start{padding:0}.hotspot.journey-start b{padding:.15em .35em}.journey-resource{padding:12px}#journeyOnboarding a,#journeyOnboarding button:not(#journeyClose){width:100%}}
