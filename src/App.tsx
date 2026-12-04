@@ -645,14 +645,16 @@ export function App() {
 
   return (
     <main className="portal-shell opportunity-shell">
-      <header className="portal-header city-header">
+      <header className="portal-header city-header polished-hud">
         <div className="brand"><span className="brand-mark">LU</span><div><strong>LEVEL UP</strong><span>{alternateWorld ? "OPPORTUNITY CITY" : "ORIGINAL WORLD"}</span></div></div>
         <div className="header-stats">
           <span><Trophy /> <b>{totalXp}</b> XP</span>
           <span><Check /> <b>{completedCount}/{CORE_SEQUENCE.length}</b> complete</span>
           <span className="cloud"><Cloud /> Cloud synced</span>
         </div>
-        {session ? <div className="account-actions">
+        <div className="account-actions">
+          {altAvailable && <div className="world-choice" role="group" aria-label="Choose your world"><button type="button" aria-pressed={!alternateWorld} onClick={() => { if (alternateWorld) switchWorld(); }}>Original</button><button type="button" aria-pressed={alternateWorld} onClick={() => { if (!alternateWorld) switchWorld(); }}>Opportunity City</button></div>}
+          {session && <>
           {PINAL_SMS_PILOT_ACTIVE && county === "Pinal" && !session.user.phone ? (
             <button type="button" className="icon-button" onClick={() => setPhoneSettingsOpen((open) => !open)}
               aria-label="Text-message sign-in settings" title="Text-message sign-in settings"
@@ -661,11 +663,12 @@ export function App() {
             </button>
           ) : null}
           <button className="icon-button" onClick={signOut} aria-label="Sign out"><LogOut /></button>
-        </div> : null}
+          </>}
+        </div>
       </header>
 
       <section className="city-intro" aria-label="Level Up journey status">
-        <div><p className="eyebrow">WELCOME, {name.toUpperCase()}</p><h1>{alternateWorld ? "Opportunity City" : "Original World"}</h1><p>Your progress shapes the city. Explore anywhere, then enter the next unlocked stop on your Level Up journey.</p></div>
+        <div><p className="eyebrow">WELCOME, {name.toUpperCase()}</p><h1>{alternateWorld ? "Opportunity City" : "Original World"}</h1><p>Explore your world. Continue your journey.</p></div>
         <div className="journey-meter"><span>{seriesComplete ? "WORK READY SERIES COMPLETE" : "CURRENT PATH"}</span><strong>{currentPath}</strong><div><i style={{ width: `${Math.min(100, (completedCount / CORE_SEQUENCE.length) * 100)}%` }} /></div><b>{completedCount} OF {CORE_SEQUENCE.length} EXPERIENCES COMPLETE</b></div>
       </section>
 
@@ -683,27 +686,43 @@ export function App() {
         </> : <button type="button" disabled={linkBusy} onClick={requestPhoneLink}>Send phone verification code</button>}
         {linkNotice ? <p role="status">{linkNotice}</p> : null}
       </section> : null}
-      <OfflinePanel currentModuleId={currentModuleId} />
+      <div className="city-utility-row">
+        <OfflinePanel currentModuleId={currentModuleId} />
+        <div className="map-controls city-utility-controls" aria-label="Welcome and audio controls">
+          <button type="button" onClick={playWelcome} aria-label="Replay welcome"><RotateCcw /> Replay Welcome</button>
+          {welcomePlaying && <button type="button" onClick={skipWelcome} aria-label="Skip welcome">Skip</button>}
+          <button type="button" onClick={toggleWelcomeAudio} aria-label={welcomeMuted ? "Unmute audio" : "Mute audio"} aria-pressed={!welcomeMuted}>{welcomeMuted ? <VolumeX /> : <Volume2 />} Audio</button>
+        </div>
+      </div>
 
       <style>{`
-        .world-switch-row {width:min(1600px,calc(100% - 1.5rem));margin:0 auto .5rem;display:flex;justify-content:flex-end}
-        .world-switch {display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.5rem .85rem;border:1px solid #5ceaff88;border-radius:.7rem;background:#0b1330;color:#fff;font:inherit;font-weight:800;cursor:pointer}
-        .world-switch:focus-visible {outline:3px solid #ffe477;outline-offset:3px}
+        .polished-hud .world-choice {display:flex;gap:3px;padding:3px;border:1px solid #5ceaff55;border-radius:.7rem;background:#050b1d}
+        .polished-hud .world-choice button {min-height:34px;padding:.35rem .65rem;border:1px solid transparent;border-radius:.45rem;background:transparent;color:#aebfdf;font:inherit;font-size:.7rem;font-weight:800;white-space:nowrap;cursor:pointer}
+        .polished-hud .world-choice button[aria-pressed="true"] {color:#eaffff;background:#123a50;border-color:#5ceaff88}
+        .polished-hud .world-choice button:focus-visible {outline:2px solid #ffe477;outline-offset:2px}
+        .opportunity-shell .city-intro {margin:.65rem auto .55rem;align-items:center}
+        .opportunity-shell .city-intro h1 {font-size:clamp(1.5rem,2.5vw,2.25rem);line-height:1.1}
+        .opportunity-shell .city-intro>div>p:last-child {margin:.25rem 0 0;font-size:.8rem}
+        .opportunity-shell .journey-meter {padding:.55rem .75rem}
+        .opportunity-shell .journey-meter strong {margin:.15rem 0 .35rem}
+        .opportunity-shell .journey-meter b {margin-top:.25rem}
+        .city-utility-row {width:min(1600px,calc(100% - 1.5rem));margin:0 auto .55rem;display:flex;align-items:flex-start;gap:.6rem;justify-content:space-between}
+        .city-utility-row .offline-access {width:auto;flex:1;min-width:0;margin:0}
+        .city-utility-row .offline-launch {min-height:40px;padding:.4rem .65rem}
+        .city-utility-row .city-utility-controls {position:static;flex-shrink:0;padding:0;border:0;background:transparent;backdrop-filter:none;z-index:auto}
+        .city-utility-row .city-utility-controls button {min-height:40px;font-size:.72rem;width:auto;padding:.35rem .65rem}
+        @media(max-width:1100px) {.polished-hud .account-actions {justify-content:flex-end}.polished-hud .world-choice button {padding:.3rem .45rem}}
+        @media(max-width:760px) {.city-utility-row {width:calc(100% - .6rem);flex-wrap:wrap}.city-utility-row .offline-access {flex:1 1 100%}.city-utility-row .city-utility-controls {margin-left:auto}.city-utility-row .city-utility-controls button:nth-child(2) {display:inline-flex}.polished-hud .brand-mark {width:32px;height:32px;flex-shrink:0}.polished-hud .brand {gap:.35rem}.polished-hud .brand strong {font-size:.8rem}.polished-hud .brand div span {font-size:.52rem;letter-spacing:.04em}.polished-hud .account-actions {flex-wrap:wrap}.polished-hud .world-choice button {font-size:.65rem;min-height:36px}}
+        @media(max-width:520px) {.polished-hud {grid-template-columns:1fr auto;gap:.35rem}.polished-hud .account-actions {display:contents}.polished-hud .world-choice {grid-column:1/-1;grid-row:3;justify-content:center}.polished-hud .world-choice button {flex:1}.polished-hud .account-actions>.icon-button {grid-row:1;grid-column:2}.polished-hud .account-actions>.icon-button:not(:last-child) {grid-column:1;justify-self:end}.polished-hud .header-stats {grid-row:2}.city-utility-row .city-utility-controls button {min-height:36px;font-size:.7rem}}
+
         .alternate-world .checkpoint-marker {left:59%;top:36%}
         .alternate-world .secret-marker,.alternate-world .shadow-complete {left:50%;top:65%}
         .alternate-world .opportunity-map {object-fit:fill}
       `}</style>
-      {altAvailable && <div className="world-switch-row"><button type="button" className="world-switch" aria-pressed={alternateWorld} onClick={switchWorld} aria-label={alternateWorld ? "Switch to Original World" : "Switch to Opportunity City"}><MapPin /> {alternateWorld ? "Original World" : "Opportunity City"} · Switch World</button></div>}
       <section className={`opportunity-stage${alternateWorld ? " alternate-world" : ""}`} aria-label={alternateWorld ? "Interactive Opportunity City map" : "Interactive Original World map"}>
         <img className="opportunity-map" src={alternateWorld ? ALT_WORLD_ASSET : `${ASSET}opportunity-city.png`} alt="Opportunity City with Discovery, Resume District, Interview Arena, First Day Challenge, Money Moves, Career Skill Tree, and Opportunity Plaza." />
         <div className="map-shade" aria-hidden="true" />
 
-        <div className="map-current-path"><MapPin /><div><small>CURRENT PATH</small><strong>{currentPath}</strong></div></div>
-        <div className="map-controls">
-          <button onClick={playWelcome}><RotateCcw /> Replay Welcome</button>
-          <button onClick={skipWelcome} disabled={!welcomePlaying}>Skip</button>
-          <button onClick={toggleWelcomeAudio}>{welcomeMuted ? <VolumeX /> : <Volume2 />} Audio</button>
-        </div>
 
         {welcomeGate ? <div className="welcome-gate"><span className="nova-chip"><Sparkles /> NOVA • CITY GUIDE</span><h2>Welcome to Opportunity City</h2><p>Nova will show you how Level Up works, how progress unlocks your route, and why your career coach remains part of the journey.</p><div><button className="primary-action" onClick={playWelcome}><Play /> Meet Nova</button><button onClick={skipWelcome}>Skip for now</button></div></div> : null}
 
