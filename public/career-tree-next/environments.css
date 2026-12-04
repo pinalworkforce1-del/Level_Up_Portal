@@ -1,0 +1,15 @@
+/* Classic artwork uses independent hit regions, not independent learning routes. */
+.career-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.career-environment{display:flex;gap:3px;padding:3px;border:1px solid #5ceaff55;border-radius:11px;background:#050b1d}
+.career-environment[hidden]{display:none}
+.career-environment button{min-height:36px;padding:6px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#b9c7df;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+.career-environment button[aria-pressed="true"]{color:#eaffff;background:#123a50;border-color:#5ceaff88}
+.career-environment button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.classic-environment .hotspot.journey-start{left:70%;top:67%;width:26%;height:25%}
+.classic-environment .hotspot.journey-start b{display:none}
+.classic-environment .hotspot.discover{left:7%;top:66%;width:26%;height:25%}
+.classic-environment .hotspot.explore{left:16%;top:39%;width:25%;height:23%}
+.classic-environment .hotspot.life-plan{left:65%;top:39%;width:24%;height:23%}
+.classic-environment .hotspot.quest{left:39%;top:10%;width:22.5%;height:27%}
+.classic-environment .hotspot.leadership-peak{display:none}
+@media(max-width:620px){.topbar{flex-wrap:wrap;gap:8px}.career-header-actions{width:100%;justify-content:space-between}.career-environment button{padding:6px 10px}.career-environment{flex:0 0 auto}}
