@@ -172,6 +172,25 @@ const JOURNEY_POSITIONS: Partial<Record<DistrictKey, { left: string; top: string
   money: { left: "33.2%", top: "53.4%" },
 };
 
+const ALT_WORLD_ASSET = BASE + "opportunity-city/alternate-city.webp";
+const WORLD_KEY = "level-up-home-world-v1";
+const ALT_EXPLORE: typeof EXPLORE_POSITIONS = {
+  discovery: { left: "36%", top: "70%" },
+  resume: { left: "43%", top: "20%" },
+  interview: { left: "82%", top: "20%" },
+  firstday: { left: "96%", top: "44%" },
+  money: { left: "28%", top: "43%" },
+  career: { left: "90%", top: "70%" },
+  plaza: { left: "58%", top: "45%" },
+};
+const ALT_JOURNEY: typeof JOURNEY_POSITIONS = {
+  discovery: { left: "16%", top: "79%" },
+  resume: { left: "27%", top: "31%" },
+  interview: { left: "65%", top: "31%" },
+  firstday: { left: "79%", top: "54%" },
+  money: { left: "10%", top: "54%" },
+};
+
 function parseVttTime(value: string) {
   const parts = value.trim().split(":").map(Number);
   if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
@@ -222,6 +241,29 @@ export function App() {
   }, [authReady, session?.user?.email]);
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<ProgressRow[]>([]);
+  const [altAvailable, setAltAvailable] = useState(false);
+  const [altSelected, setAltSelected] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const image = new Image();
+    image.onload = () => {
+      if (!active) return;
+      setAltAvailable(true);
+      try { setAltSelected(localStorage.getItem(WORLD_KEY) === "alternate"); } catch { /* optional preference */ }
+    };
+    image.onerror = () => { if (active) setAltAvailable(false); };
+    image.src = ALT_WORLD_ASSET;
+    return () => { active = false; image.onload = null; image.onerror = null; };
+  }, []);
+  const alternateWorld = altAvailable && altSelected;
+  function switchWorld() {
+    if (!altAvailable) return;
+    const next = !alternateWorld;
+    setAltSelected(next);
+    try { localStorage.setItem(WORLD_KEY, next ? "alternate" : "original"); } catch { /* optional preference */ }
+  }
+  const explorePositions = alternateWorld ? ALT_EXPLORE : EXPLORE_POSITIONS;
+  const journeyPositions = alternateWorld ? ALT_JOURNEY : JOURNEY_POSITIONS;
   const [name, setName] = useState("");
   const [needsName, setNeedsName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
@@ -604,7 +646,7 @@ export function App() {
   return (
     <main className="portal-shell opportunity-shell">
       <header className="portal-header city-header">
-        <div className="brand"><span className="brand-mark">LU</span><div><strong>LEVEL UP</strong><span>OPPORTUNITY CITY</span></div></div>
+        <div className="brand"><span className="brand-mark">LU</span><div><strong>LEVEL UP</strong><span>{alternateWorld ? "OPPORTUNITY CITY" : "ORIGINAL WORLD"}</span></div></div>
         <div className="header-stats">
           <span><Trophy /> <b>{totalXp}</b> XP</span>
           <span><Check /> <b>{completedCount}/{CORE_SEQUENCE.length}</b> complete</span>
@@ -623,7 +665,7 @@ export function App() {
       </header>
 
       <section className="city-intro" aria-label="Level Up journey status">
-        <div><p className="eyebrow">WELCOME, {name.toUpperCase()}</p><h1>Opportunity City</h1><p>Your progress shapes the city. Explore anywhere, then enter the next unlocked stop on your Level Up journey.</p></div>
+        <div><p className="eyebrow">WELCOME, {name.toUpperCase()}</p><h1>{alternateWorld ? "Opportunity City" : "Original World"}</h1><p>Your progress shapes the city. Explore anywhere, then enter the next unlocked stop on your Level Up journey.</p></div>
         <div className="journey-meter"><span>{seriesComplete ? "WORK READY SERIES COMPLETE" : "CURRENT PATH"}</span><strong>{currentPath}</strong><div><i style={{ width: `${Math.min(100, (completedCount / CORE_SEQUENCE.length) * 100)}%` }} /></div><b>{completedCount} OF {CORE_SEQUENCE.length} EXPERIENCES COMPLETE</b></div>
       </section>
 
@@ -643,8 +685,17 @@ export function App() {
       </section> : null}
       <OfflinePanel currentModuleId={currentModuleId} />
 
-      <section className="opportunity-stage" aria-label="Interactive Opportunity City map">
-        <img className="opportunity-map" src={`${ASSET}opportunity-city.png`} alt="Opportunity City with Discovery, Resume District, Interview Arena, First Day Challenge, Money Moves, Career Skill Tree, and Opportunity Plaza." />
+      <style>{`
+        .world-switch-row {width:min(1600px,calc(100% - 1.5rem));margin:0 auto .5rem;display:flex;justify-content:flex-end}
+        .world-switch {display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.5rem .85rem;border:1px solid #5ceaff88;border-radius:.7rem;background:#0b1330;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+        .world-switch:focus-visible {outline:3px solid #ffe477;outline-offset:3px}
+        .alternate-world .checkpoint-marker {left:59%;top:36%}
+        .alternate-world .secret-marker,.alternate-world .shadow-complete {left:50%;top:65%}
+        .alternate-world .opportunity-map {object-fit:fill}
+      `}</style>
+      {altAvailable && <div className="world-switch-row"><button type="button" className="world-switch" aria-pressed={alternateWorld} onClick={switchWorld} aria-label={alternateWorld ? "Switch to Original World" : "Switch to Opportunity City"}><MapPin /> {alternateWorld ? "Original World" : "Opportunity City"} · Switch World</button></div>}
+      <section className={`opportunity-stage${alternateWorld ? " alternate-world" : ""}`} aria-label={alternateWorld ? "Interactive Opportunity City map" : "Interactive Original World map"}>
+        <img className="opportunity-map" src={alternateWorld ? ALT_WORLD_ASSET : `${ASSET}opportunity-city.png`} alt="Opportunity City with Discovery, Resume District, Interview Arena, First Day Challenge, Money Moves, Career Skill Tree, and Opportunity Plaza." />
         <div className="map-shade" aria-hidden="true" />
 
         <div className="map-current-path"><MapPin /><div><small>CURRENT PATH</small><strong>{currentPath}</strong></div></div>
@@ -675,7 +726,7 @@ export function App() {
           <button
             key={`explore-${key}`}
             className="explore-icon"
-            style={EXPLORE_POSITIONS[key]}
+            style={explorePositions[key]}
             onClick={() => openDistrict(key)}
             aria-label={`Explore ${DISTRICTS[key].title}`}
             data-label="Explore"
@@ -685,7 +736,7 @@ export function App() {
         {(["discovery", "resume", "interview", "firstday", "money"] as DistrictKey[]).map((key) => {
           const district = DISTRICTS[key];
           const state = districtState(district);
-          const position = JOURNEY_POSITIONS[key]!;
+          const position = journeyPositions[key]!;
           const label = state === "complete" ? `${district.title} complete` : state === "current" ? `Enter ${district.title}` : state === "started" ? `Continue ${district.title}` : `${district.title} locked`;
           return <button
             key={`journey-${key}`}
