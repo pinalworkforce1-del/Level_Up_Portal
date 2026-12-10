@@ -345,7 +345,16 @@ Deno.serve(async(req)=>{
  if(!allowed.length)return reply({error:"No authorized regional profiles"},403);
  const raw=await req.text();if(raw.length>16000)return reply({error:"Request too large"},413);
  const b=JSON.parse(raw);
- if(b.action==="config")return reply({templates:Object.entries(templates).map(([key,t])=>({key,label:t.label,subject:t.subject,group:t.group})),regions:allowed.map(r=>({key:r.region_key,label:r.label,scope:r.credential_scope,participant_send_enabled:enabled(coach,r)})),coach_email:coach,test_email:coach,from:FROM});
+ if(b.action==="alert_preference"){
+ if(typeof b.enabled!=="boolean")return reply({error:"Choose an alert preference"},400);
+ const {error}=await db.from("levelup_coach_alert_preferences").upsert({staff_id:staff.id,enabled:b.enabled,updated_at:new Date().toISOString()},{onConflict:"staff_id"});
+ if(error)return reply({error:"Alert preference could not be saved"},503);
+ return reply({alert_enabled:b.enabled});
+ }
+ if(b.action==="config"){
+ const {data:pref,error:pe}=await db.from("levelup_coach_alert_preferences").select("enabled").eq("staff_id",staff.id).maybeSingle();
+ if(pe)return reply({error:"Alert preferences unavailable"},503);
+ return reply({alert_enabled:pref?.enabled!==false,alert_eligible:/^[^@\s]+@eckerd\.org$/i.test(coach),templates:Object.entries(templates).map(([key,t])=>({key,label:t.label,subject:t.subject,group:t.group})),regions:allowed.map(r=>({key:r.region_key,label:r.label,scope:r.credential_scope,participant_send_enabled:enabled(coach,r)})),coach_email:coach,test_email:coach,from:FROM});}
  if(b.action==="history"){
  const {data,error}=await db.from("levelup_comms_log").select("id,region_key,recipient_email,intended_recipient_email,subject,template_key,mode,status,created_at").eq("staff_id",staff.id).in("region_key",allowed.map(r=>r.region_key)).order("created_at",{ascending:false}).limit(50);
  return error?reply({error:"History unavailable"},503):reply({history:data});
