@@ -27,6 +27,7 @@
   function envelope(moduleId, data, updatedAt) {
     return {
       schema_version: 1,
+      write_protocol: 2,
       contract: CONTRACT,
       experience: moduleId,
       updated_at: updatedAt,
@@ -85,7 +86,7 @@
       // A stale client may not replace a record changed after its last read.
     }
     if(session()?.user?.id!==owner)return {synced:false,reason:'account-changed'};
-    const payload={user_id:owner,module_id:id,journey_state:row.journey_state||{},xp:Math.max(0,Number(row.xp||0)||0),is_complete:Boolean(row.is_complete),updated_at:row.updated_at||new Date().toISOString(),completed_at:row.is_complete?(row.completed_at||row.updated_at||new Date().toISOString()):null};
+    const payload={user_id:owner,module_id:id,journey_state:{...row.journey_state,write_protocol:2},xp:Math.max(0,Number(row.xp||0)||0),is_complete:Boolean(row.is_complete),updated_at:row.updated_at||new Date().toISOString(),completed_at:row.is_complete?(row.completed_at||row.updated_at||new Date().toISOString()):null};
     try{
       const url=new URL(SUPABASE_URL+'/rest/v1/module_progress');
       const cas=protectedModules.has(id)&&remote;
