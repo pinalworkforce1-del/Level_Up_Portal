@@ -287,6 +287,7 @@ function build(){
   $('pathForm').addEventListener('submit',e=>e.preventDefault());
 }
 async function init(){
+  if(!(await window.LevelUpCareerTreeSync?.ready)?.ok){$('gateTitle').textContent='Unable to restore saved progress';$('gateDetail').textContent='Refresh to try again.';return;}
   session=userSession();
   const completed=interestComplete();
   // O*NET completion is the only activity prerequisite; geography is never a gate.

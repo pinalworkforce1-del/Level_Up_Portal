@@ -12,6 +12,8 @@ type LocalProgressRow = CloudProgressRow & {
   last_synced_at?: string | null;
 };
 
+// Career Tree rows need module-aware reconciliation, not generic timestamp upserts.
+const protectedCareerTree = new Set(["discover-me", "explore-careers"]);
 const BASE_KEY = "level-up-offline-progress-v2";
 const keyFor = (userId: string) => `${BASE_KEY}:${userId}`;
 
@@ -43,7 +45,7 @@ export function mergeOfflineProgress(rows: CloudProgressRow[] | null | undefined
   const local = readLocal(userId);
 
   for (const entry of Object.values(local)) {
-    if (!entry?.module_id) continue;
+    if (!entry?.module_id || protectedCareerTree.has(entry.module_id)) continue;
     const cloud = remote.get(entry.module_id);
     if (newerOrFurther(entry, cloud)) {
       remote.set(entry.module_id, {
@@ -68,7 +70,7 @@ export async function flushOfflineProgress(supabase: any, userId: string) {
   if (!supabase || !userId || !navigator.onLine) return null;
 
   const localMap = readLocal(userId);
-  const pending = Object.values(localMap).filter((row) => row?.pending && row.module_id);
+  const pending = Object.values(localMap).filter((row) => row?.pending && row.module_id && !protectedCareerTree.has(row.module_id));
   if (!pending.length) return null;
 
   const ids = pending.map((row) => row.module_id);

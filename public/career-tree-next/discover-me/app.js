@@ -1,4 +1,4 @@
-(()=>{
+(async()=>{
   'use strict';
   const STORAGE_KEY='level-up-career-skill-tree-v1';
   const RIASEC={R:'Realistic',I:'Investigative',A:'Artistic',S:'Social',E:'Enterprising',C:'Conventional'};
@@ -16,6 +16,8 @@
   let page=0;
   const $=id=>document.getElementById(id);
   function read(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch{return {}}}
+  const restored=await window.LevelUpCareerTreeSync?.ready;
+  if(!restored?.ok){document.getElementById('progressText').textContent='Unable to restore saved progress. Refresh to try again.';return;}
   const state=read();
   state.interest=state.interest||{scores:{R:0,I:0,A:0,S:0,E:0,C:0},top:[],answers:{},page:0,complete:false};
   state.interest.answers=state.interest.answers||{};
