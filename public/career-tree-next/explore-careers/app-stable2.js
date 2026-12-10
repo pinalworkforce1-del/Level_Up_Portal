@@ -100,7 +100,6 @@
   function prepSummary(m){return QA.summary(m);}
   function onetCode(code){const c=String(code||'').trim();return /^\d{2}-\d{4}$/.test(c)?`${c}.00`:c;}
   function onetUrl(code){return`https://www.onetonline.org/link/summary/${encodeURIComponent(onetCode(code))}`;}
-  function videoUrl(code){return`https://cdn.careeronestop.org/OccVids/OccupationVideos/${encodeURIComponent(String(code||'').replace(/\.\d{2}$/,''))}.00.mp4`;}
   function cosProfile(code,title){const onet=onetCode(code).replace(/\D/g,'');return`https://www.careeronestop.org/Toolkit/Careers/Occupations/occupation-profile.aspx?keyword=${encodeURIComponent(title)}&lang=en&location=US&onetcode=${encodeURIComponent(onet)}`;}
   function reflectionKey(code,geoKey=state.geography){return`${geoKey}|${code}`;}
 
@@ -147,15 +146,22 @@
 
   function mountVideo(dialog,code){
     const host=dialog.querySelector('[data-video-mount]');if(!host)return;
-    const message=document.createElement('p');message.className='source-note';
-    if(['27-4011.00','27-4012.00','27-4014.00'].includes(onetCode(code))){
-      const link=document.createElement('a');link.href='https://www.youtube.com/watch?v=SDoTIgKwLZM';link.target='_blank';link.rel='noopener noreferrer';link.textContent='Watch CareerOneStop audio/video and sound engineering career video ↗';host.append(link);
-      message.textContent='This shared video covers audio and video technicians, broadcast technicians, and sound engineering technicians.';host.append(message);return;
+    const id=window.CareerOneStopVideoMap?.[onetCode(code)];
+    const note=document.createElement('p');note.className='source-note';
+    if(!id||!/^[A-Za-z0-9_-]{11}$/.test(id)){
+      note.textContent='No official video is mapped to this occupation. Use the career overview and occupation profile below; you can still save your reflection.';
+      host.append(note);return;
     }
-    const video=document.createElement('video');video.controls=true;video.preload='metadata';video.playsInline=true;
-    let timeout;const fail=()=>{clearTimeout(timeout);video.remove();message.textContent='The embedded video is unavailable. Use the career overview and occupation profile below; you can still save your reflection.';};
-    video.addEventListener('error',fail,{once:true});video.addEventListener('loadedmetadata',()=>{clearTimeout(timeout);message.textContent='Video is optional. You can also review the career overview below.';},{once:true});
-    message.textContent='Loading career video…';host.append(video,message);video.src=videoUrl(code);timeout=setTimeout(()=>{if(video.readyState===0)fail();},12000);
+    const player=document.createElement('iframe');
+    player.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0';
+    player.title='CareerOneStop career video';
+    player.style.cssText='display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000';
+    player.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+    player.allowFullscreen=true;player.referrerPolicy='strict-origin-when-cross-origin';
+    note.textContent='CareerOneStop video • Some videos cover several related occupations. Watching is optional.';
+    const link=document.createElement('a');link.href='https://www.youtube.com/watch?v='+id;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Video not playing? Open the same video ↗';
+    host.append(player,note,link);
+    dialog.addEventListener('close',()=>{player.removeAttribute('src');player.remove();},{once:true});
   }
 
   function openCareer(code){
