@@ -22,7 +22,9 @@ function preparation(m,preference){
 }
 function score(m,s,hints={}){
  const a=codes(m),scores=s.interest?.scores||{},weights=[.55,.30,.15];
- const valid=s.interest?.complete&&a.length&&a.every(k=>hasNumber(scores[k]));
+ const hasAssessment=s.interest?.complete===true&&[...letters].every(k=>hasNumber(scores[k])&&Number(scores[k])>=0&&Number(scores[k])<=20);
+ const hasActivity=letters.has(s.activity);
+ const valid=hasAssessment&&a.length>0;
  const interest=valid?a.reduce((n,k,i)=>n+Math.max(0,Math.min(20,Number(scores[k])))/20*weights[i],0)/weights.slice(0,a.length).reduce((x,y)=>x+y,0):null;
  const activity=letters.has(s.activity)&&a.length?([1,.7,.4][a.indexOf(s.activity)]??0):null;
  const prep=preparation(m,s.prep);
@@ -30,14 +32,16 @@ function score(m,s,hints={}){
  const hint=(map,key)=>key&&key!=="open"&&Array.isArray(map?.[key])?(map[key].some(v=>text(m.title).includes(v))?1:.35):null;
  // Neutral or low-confidence evidence must not inflate a score by shrinking its denominator.
  const parts=[];
- if(s.interest?.complete)parts.push([interest??.25,40]);
- if(letters.has(s.activity))parts.push([activity??.15,25]);
+ if(hasAssessment)parts.push([interest??.25,40]);
+ // Freeplay: the preferred activity replaces the unavailable O*NET weight.
+ if(hasActivity)parts.push([activity??.15,hasAssessment?25:65]);
  if(["short","mid","long"].includes(s.prep))parts.push([prep.fit??.25,25]);
  for(const [v,w] of [[hint(hints.environment,s.environment),5],[hint(hints.people,s.people),5]])if(v!==null)parts.push([v,w]);
  const total=parts.reduce((n,[,w])=>n+w,0);
  const fit=total?parts.reduce((n,[v,w])=>n+v*w,0)/total:null;
- const interestLabel=interest===null?"Interest alignment unavailable":interest>=.75?"Strong interest alignment":interest>=.55?"Moderate interest alignment": "Lower interest alignment";
- return {fit,interest,activity,prep,interestLabel};
+ const alignmentBasis=hasAssessment?"onet":hasActivity?"activity":"preferences_only";
+ const interestLabel=hasAssessment?(interest===null?"Interest alignment unavailable":interest>=.75?"Strong interest alignment":interest>=.55?"Moderate interest alignment":"Lower interest alignment"):hasActivity?(activity===null?"Activity alignment unavailable":activity===1?"Primary activity match":activity>0?"Related activity match":"Outside preferred activity"):"Choose an activity or complete Discover Me to assess alignment";
+ return {fit,interest,activity,prep,interestLabel,alignmentBasis};
 }
 function summary(m){return [m.typicalEducation,m.typicalOjt&&text(m.typicalOjt)!=="none"?"Training: "+m.typicalOjt:"",m.workExperience&&text(m.workExperience)!=="none"?"Prior experience: "+m.workExperience:""].filter(Boolean).join(" • ")||"Preparation details unavailable";}
 function compare(a,b){return (b.fit??-1)-(a.fit??-1)||(b.openings??0)-(a.openings??0)||String(a.title).localeCompare(String(b.title));}
