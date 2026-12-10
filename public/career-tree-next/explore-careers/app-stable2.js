@@ -1,10 +1,10 @@
-(()=>{
+(async()=>{
   'use strict';
 
   const LEGACY_KEY='level-up-career-skill-tree-v1';
   const NEXT_KEY='level-up-career-tree-next-v1';
   const GEO_KEY='level-up-career-tree-geography-v1';
-  const DATA_URL='../../career-skill-tree/data/lightcast-lmi.json';
+  const DATA_URL='../../career-skill-tree/data/lightcast-lmi.json?v=20261210-employees1';
   const MAX_SAVED=5;
   const RIASEC={R:'Realistic',I:'Investigative',A:'Artistic',S:'Social',E:'Enterprising',C:'Conventional'};
   const STATE_META={
@@ -39,6 +39,8 @@
       reflections:(next.exploreCareers?.reflections&&typeof next.exploreCareers.reflections==='object')?next.exploreCareers.reflections:{}
     };
   }
+  const restored=await window.LevelUpCareerTreeSync?.ready;
+  if(!restored?.ok){const status=$('dataStatus');if(status){status.hidden=false;status.textContent='Unable to restore saved progress. Refresh to try again.';}return;}
   const state=readState();
 
   function persist(){
