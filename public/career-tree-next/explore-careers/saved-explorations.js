@@ -96,7 +96,8 @@
     $('savedExplorationsDialog')?.showModal();
   }
 
-  function init(){
+  async function init(){
+    if(!(await window.LevelUpCareerTreeSync?.ready)?.ok)return;
     const button=$('viewSavedExplorations'),dialog=$('savedExplorationsDialog');
     if(!button||!dialog)return;
     button.onclick=openReview;
