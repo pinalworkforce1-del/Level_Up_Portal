@@ -2,7 +2,7 @@ name: Deploy Level Up Portal
 
 on:
   push:
-    branches: ["main", "qa/career-tree-restore-20261210"]
+    branches: ["main", "qa/career-tree-restore-20261210", "qa/employee-lmi-20261210"]
   workflow_dispatch:
 
 permissions:
@@ -170,18 +170,11 @@ jobs:
           for key, geo in geographies.items():
               if len(geo.get("occupations", {})) != 798:
                   raise SystemExit(f"Career Tree deployment has incomplete occupation data for {key}")
-          source = json.loads(Path("data/qa/pinal-employees-2026q4.compact.json").read_text(encoding="utf-8"))
-          pinal = geographies["pinal"]
-          if pinal.get("sourcePopulation") != "Employees" or pinal.get("sourceSha256") != source["sourceSha256"]:
-              raise SystemExit("Final artifact lost Pinal employee population provenance")
-          for row in source["rows"]:
-              for i, field in enumerate(source["fields"]):
-                  value = row[i+1] if i < 8 else source["enums"][i-8][row[i+1]]
-                  if pinal["occupations"][row[0]][field] != value:
-                      raise SystemExit(f"Final artifact employee data mismatch: {row[0]} {field}")
           assert path.read_bytes() == Path("public/career-skill-tree/data/lightcast-lmi.json").read_bytes()
-          print("Verified final deployment: 19 geographies, 798 SOCs each; all Pinal employee fields match.")
           PY
+          python3 scripts/employee-lmi.py dist/career-skill-tree/data/lightcast-lmi.json
+          node --check dist/career-tree-wages.js
+          node --check dist/career-tree-next/explore-careers/app-stable2.js
 
       - name: Verify county housing data is included
         run: |
