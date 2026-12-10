@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
   const STORAGE_KEY='level-up-career-skill-tree-v1';
   const MODULE_ID='discover-me';
@@ -32,7 +32,9 @@
     last=fingerprint;
     void window.LevelUpCareerTreeSync?.save(MODULE_ID,data,{xp:0,isComplete,completedAt:data.completion_timestamp});
   }
-  sync();
+  if(!(await window.LevelUpCareerTreeSync?.ready)?.ok)return;
+  // Do not upload a page-open snapshot. Recovery is handled by the restore helper.
+  {const data=normalize();const isComplete=complete();last=JSON.stringify({data,isComplete});}
   setInterval(sync,700);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sync();});
 })();
