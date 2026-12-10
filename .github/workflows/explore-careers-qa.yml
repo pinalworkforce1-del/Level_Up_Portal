@@ -1,0 +1,69 @@
+name: Explore Careers QA
+on:
+  push:
+    branches: ['qa/explore-careers-alignment-20261209']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and validate all 19 geographies
+        run: python3 scripts/build-career-tree-lightcast.py
+      - name: Check Explorer JavaScript
+        run: |
+          for file in ranking-v3.js app-stable2.js saved-explorations.js module-progress-sync.js; do
+            node --check "public/career-tree-next/explore-careers/$file"
+          done
+      - name: Test employee-only snapshot and five recommendation profiles
+        run: |
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const data=JSON.parse(fs.readFileSync('public/career-skill-tree/data/lightcast-lmi.json','utf8'));
+          const source=JSON.parse(fs.readFileSync('data/qa/pinal-employees-2026q4.compact.json','utf8'));
+          require('./public/career-tree-next/explore-careers/ranking-v3.js');
+          const qa=globalThis.ExploreCareersQA;
+          assert.equal(Object.keys(data.catalog).length,798);
+          assert.equal(Object.keys(data.geographies).length,19);
+          const geo=data.geographies.pinal;
+          assert.equal(geo.sourcePopulation,'Employees');
+          for(const row of source.rows){
+            const m=geo.occupations[row[0]];
+            assert.ok(m,row[0]);
+            source.fields.forEach((k,i)=>assert.equal(m[k],i<8?row[i+1]:source.enums[i-8][row[i+1]],row[0]+' '+k));
+          }
+          const jobs=Object.entries(data.catalog).map(([code,m])=>({...m,code,...geo.occupations[code],openings:Number(geo.occupations[code].annualOpenings)||0}));
+          const local=jobs.filter(m=>[m.employment,m.annualOpenings,m.recentHires].some(v=>Number(v)>0));
+          console.log('Locally represented:',local.length);
+          const cases=[
+            ['ASE short','A','short',{R:6,I:6,A:17,S:16,E:10,C:7}],
+            ['RI mid','R','mid',{R:19,I:17,A:5,S:6,E:7,C:9}],
+            ['SI long','S','long',{R:6,I:17,A:7,S:19,E:8,C:10}],
+            ['EC short','E','short',{R:6,I:7,A:5,S:8,E:19,C:17}],
+            ['Freeplay hands-on','R','short',null]
+          ];
+          const lists=[];
+          for(const [name,activity,prep,scores] of cases){
+            const state={activity,prep,interest:scores?{complete:true,scores}:undefined};
+            const ranked=local.map(m=>({...m,...qa.score(m,state)})).sort(qa.compare);
+            assert.ok(ranked.every(m=>Number.isFinite(m.fit)&&m.fit>=0&&m.fit<=1));
+            assert.equal(ranked[0].alignmentBasis,scores?'onet':'activity');
+            lists.push(ranked.slice(0,10).map(m=>m.code).join(','));
+            console.log(name,JSON.stringify(ranked.slice(0,5).map(m=>({title:m.title,fit:Number(m.fit.toFixed(3)),prep:m.prep.label,openings:m.openings}))));
+            if(name==='ASE short'||name==='EC short'){
+              const sup=ranked.find(m=>m.code==='41-1011');
+              assert.ok(sup.prep.needsExperience);
+              assert.ok(sup.prep.fit<1);
+            }
+          }
+          assert.equal(new Set(lists).size,5,'Profiles must yield distinct rankings');
+          assert.equal(qa.hasNumber(null),false);
+          assert.equal(qa.hasNumber('<10'),false);
+          assert.equal(qa.hasNumber(0),true);
+          console.log('Five profile tests and all 8,778 employee fields passed.');
+          JS
