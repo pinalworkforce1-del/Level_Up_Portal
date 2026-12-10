@@ -7,6 +7,7 @@ const modules=['discover-me','explore-careers'];
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const array=x=>Array.isArray(x)?x:[];
 const timestamp=x=>Date.parse(x||'')||0;
+const rowTime=r=>timestamp(r?.journey_state?.updated_at||r?.updated_at);
 const payload=r=>r?.journey_state?.contract==='career-tree/v1'?object(r.journey_state.data):{};
 const reflectKey=r=>r?.code&&r?.geographyKey&&r?.savedAt?String(r.geographyKey)+'|'+String(r.code):null;
 function reflections(rows){const out={};for(const r of array(rows)){const k=reflectKey(r);if(k&&(!out[k]||timestamp(r.savedAt)>timestamp(out[k].savedAt)))out[k]=r;}return out;}
@@ -22,14 +23,14 @@ function merge(id,cloud,local){
    // Completed results are authoritative; only a newer completed retake can replace them.
    if(cloud.is_complete&&local.is_complete)return timestamp(l.completion_timestamp)>timestamp(c.completion_timestamp)?local:cloud;
    const cn=Object.keys(answers(c)).length,ln=Object.keys(answers(l)).length;
-   return ln>cn?local:cn>ln?cloud:timestamp(local.updated_at)>timestamp(cloud.updated_at)?local:cloud;
+   return ln>cn?local:cn>ln?cloud:rowTime(local)>rowTime(cloud)?local:cloud;
  }
- const newer=timestamp(local.updated_at)>timestamp(cloud.updated_at)?local:cloud;
+ const newer=rowTime(local)>rowTime(cloud)?local:cloud;
  const d={...payload(newer)},both=reflections([...array(c.occupation_reflections),...array(l.occupation_reflections)]);
  d.occupation_reflections=Object.values(both);
  // Preserve prior saved careers when recovering a completed snapshot from an empty session.
  d.saved_careers=array(d.saved_careers).slice(0,5);
- if(!d.saved_careers.length&&!meaningful(id,cloud))d.saved_careers=array(l.saved_careers).slice(0,5);
+ if(!d.saved_careers.length&&newer===cloud&&array(l.occupation_reflections).length&&!array(c.occupation_reflections).length)d.saved_careers=array(l.saved_careers).slice(0,5);
  const complete=d.occupation_reflections.length>0||Boolean(cloud.is_complete||local.is_complete);
  d.progress={...object(d.progress),status:complete?'complete':d.saved_careers.length?'in_progress':'not_started',careers_saved:d.saved_careers.length,occupations_reflected:d.occupation_reflections.length};
  const dates=[cloud.completed_at,local.completed_at,...d.occupation_reflections.map(x=>x.savedAt)].filter(Boolean).sort();
@@ -66,12 +67,12 @@ async function restore(sync){
  const selected={},recovery=[];
  for(const [id,remote] of reads){
   const mirror=root.LevelUpOfflineProgress?.get(id);
-  const local=mirror&&(!mirror.user_id||mirror.user_id===user)?mirror:null;
+  const local=mirror&&mirror.user_id===user?mirror:null;
   const chosen=merge(id,remote.row,local);
   selected[id]=chosen;
   if(chosen)project(legacy,next,id,chosen);
   // An account-scoped completed local mirror may repair a missing or regressed cloud row.
-  if(remote.ok&&meaningful(id,chosen)&&JSON.stringify(payload(chosen))!==JSON.stringify(payload(remote.row)))recovery.push({id,row:chosen});
+  if(remote.ok&&meaningful(id,chosen)&&(JSON.stringify(payload(chosen))!==JSON.stringify(payload(remote.row))||chosen.is_complete!==remote.row?.is_complete))recovery.push({id,row:chosen});
  }
  write(LEGACY,legacy);write(NEXT,next);localStorage.setItem(OWNER,user);
  if(next.exploreCareers?.geography)localStorage.setItem(GEO,next.exploreCareers.geography);else if(oldOwner!==user)localStorage.removeItem(GEO);
