@@ -28,10 +28,15 @@ function score(m,s,hints={}){
  const prep=preparation(m,s.prep);
  // Title-based hints are weak signals, never definitive occupation requirements.
  const hint=(map,key)=>key&&key!=="open"&&Array.isArray(map?.[key])?(map[key].some(v=>text(m.title).includes(v))?1:.35):null;
- const parts=[[interest,40],[activity,25],[prep.fit,25],[hint(hints.environment,s.environment),5],[hint(hints.people,s.people),5]].filter(([v])=>v!==null);
+ // Neutral or low-confidence evidence must not inflate a score by shrinking its denominator.
+ const parts=[];
+ if(s.interest?.complete)parts.push([interest??.25,40]);
+ if(letters.has(s.activity))parts.push([activity??.15,25]);
+ if(["short","mid","long"].includes(s.prep))parts.push([prep.fit??.25,25]);
+ for(const [v,w] of [[hint(hints.environment,s.environment),5],[hint(hints.people,s.people),5]])if(v!==null)parts.push([v,w]);
  const total=parts.reduce((n,[,w])=>n+w,0);
  const fit=total?parts.reduce((n,[v,w])=>n+v*w,0)/total:null;
- const interestLabel=interest===null?"Interest alignment not assessed":interest>=.75?"Strong interest alignment":interest>=.55?"Moderate interest alignment": "Lower interest alignment";
+ const interestLabel=interest===null?"Interest alignment unavailable":interest>=.75?"Strong interest alignment":interest>=.55?"Moderate interest alignment": "Lower interest alignment";
  return {fit,interest,activity,prep,interestLabel};
 }
 function summary(m){return [m.typicalEducation,m.typicalOjt&&text(m.typicalOjt)!=="none"?"Training: "+m.typicalOjt:"",m.workExperience&&text(m.workExperience)!=="none"?"Prior experience: "+m.workExperience:""].filter(Boolean).join(" • ")||"Preparation details unavailable";}
