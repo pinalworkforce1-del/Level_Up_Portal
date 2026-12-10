@@ -127,6 +127,26 @@ for geo, rows in geo_rows.items():
         "occupations": occupations,
     }
 
+# Approved Pinal employee-only pilot: replace the entire geographic record.
+# Other regions retain their existing all-worker population.
+from importlib import import_module
+pilot_path = Path("data/qa/pinal-employees-2026q4.compact.json")
+if not pilot_path.is_file():
+    raise SystemExit("Pinal employee pilot source missing")
+pilot = json.loads(pilot_path.read_text(encoding="utf-8"))
+fields = pilot.pop("fields")
+enums = pilot.pop("enums")
+rows = pilot.pop("rows")
+expected_fields = ["employment","entryHourly","averageHourly","recentHires","experiencedHourly","annualOpenings","medianHourly","growthPct","typicalEducation","workExperience","typicalOjt"]
+if fields != expected_fields or len(rows) != 798 or len({r[0] for r in rows}) != 798 or any(len(r)!=12 for r in rows):
+    raise SystemExit("Pinal employee pilot schema mismatch")
+pilot["occupations"] = {r[0]: {k: (r[i+1] if i<8 else enums[i-8][r[i+1]]) for i,k in enumerate(fields)} for r in rows}
+original = snapshot
+overlay = import_module("apply-pinal-employee-pilot").overlay
+snapshot = overlay(snapshot,pilot)
+assert all(snapshot["geographies"][k]==v for k,v in original["geographies"].items() if k!="pinal")
+print("Verified employee-only Pinal overlay: 798 occupations; other 18 geographies unchanged.")
+
 out = DATA / "lightcast-lmi.json"
 out.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
