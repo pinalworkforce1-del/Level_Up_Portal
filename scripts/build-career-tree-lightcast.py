@@ -146,6 +146,7 @@ overlay = import_module("apply-pinal-employee-pilot").overlay
 snapshot = overlay(snapshot,pilot)
 assert all(snapshot["geographies"][k]==v for k,v in original["geographies"].items() if k!="pinal")
 print("Verified employee-only Pinal overlay: 798 occupations; other 18 geographies unchanged.")
+snapshot = import_module("employee-lmi").overlay(snapshot)
 
 out = DATA / "lightcast-lmi.json"
 out.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

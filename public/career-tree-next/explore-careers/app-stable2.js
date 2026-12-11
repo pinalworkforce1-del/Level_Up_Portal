@@ -4,7 +4,7 @@
   const LEGACY_KEY='level-up-career-skill-tree-v1';
   const NEXT_KEY='level-up-career-tree-next-v1';
   const GEO_KEY='level-up-career-tree-geography-v1';
-  const DATA_URL='../../career-skill-tree/data/lightcast-lmi.json?v=20261210-employees1';
+  const DATA_URL='../../career-skill-tree/data/lightcast-lmi.json?v=20261210-employees19';
   const MAX_SAVED=5;
   const RIASEC={R:'Realistic',I:'Investigative',A:'Artistic',S:'Social',E:'Enterprising',C:'Conventional'};
   const STATE_META={
@@ -95,9 +95,9 @@
   function fitLabel(meta){return assessment(meta).interestLabel;}
   function prepLabel(meta){return assessment(meta).prep.label;}
   function validAssessment(){return assessment({interests:[]}).alignmentBasis==='onet';}
-  function wageWarning(m){return QA.wageFlag(m,state.geography,Number(data?.snapshotYear));}
+  function wageWarning(m){return [m.wageNote,QA.wageFlag(m,m.wageGeographyKey||state.geography,Number(data?.snapshotYear))].filter(Boolean).join(' ');}
   function wageNote(m){const warning=wageWarning(m);return warning?'<p class="qa-warning" role="note">'+esc(warning)+'</p>':'';}
-  function metric(code){return data?.geographies?.[state.geography]?.occupations?.[code]||{};}
+  function metric(code){return window.CareerTreeWages.resolve(data,state.geography,code);}
   function represented(code){const m=metric(code);return[m.employment,m.annualOpenings,m.recentHires].some(v=>Number(v)>0);}
   function prepSummary(m){return QA.summary(m);}
   function onetCode(code){const c=String(code||'').trim();return /^\d{2}-\d{4}$/.test(c)?`${c}.00`:c;}
@@ -118,7 +118,7 @@
   }
 
   function toggleSave(code){const o=catalog.find(x=>x.code===code);if(!o)return;const i=state.saved.indexOf(o.title);if(i>=0)state.saved.splice(i,1);else if(state.saved.length<MAX_SAVED)state.saved.push(o.title);else return alert(`Save up to ${MAX_SAVED} career possibilities.`);persist();renderResults();}
-  function renderSaved(){const host=$('savedCareers');if(!host)return;host.innerHTML=state.saved.length?state.saved.map(t=>`<span class="saved-pill">${esc(t)}<button type="button" data-remove="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></span>`).join(''):'<span class="source-note">No careers saved yet.</span>';host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{state.saved=state.saved.filter(t=>t!==b.dataset.remove);persist();renderResults();});}
+  function renderSaved(){const host=$('savedCareers');if(!host)return;host.innerHTML=state.saved.length?state.saved.map(t=>`<span class="saved-pill">${esc(t)}<button type="button" data-remove="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></span>`).join(''):'<span class="source-note">No careers added to your shortlist yet.</span>';host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{state.saved=state.saved.filter(t=>t!==b.dataset.remove);persist();renderResults();});}
 
   function choice(name,value,label,current){return`<label class="reflection-choice"><input type="radio" name="${esc(name)}" value="${esc(value)}" ${current===value?'checked':''}><span>${esc(label)}</span></label>`;}
   function reflectionAnswers(dialog){
@@ -129,7 +129,7 @@
     const answers=reflectionAnswers(dialog);const key=reflectionKey(code);
     state.reflections[key]={
       version:1,code,title:o.title,geographyKey:state.geography,geographyLabel:geo?.label||state.geography,fitLabel:fitLabel(o),alignmentBasis:assessment(o).alignmentBasis,preparationLabel:prepLabel(o),savedAt:new Date().toISOString(),
-      snapshot:{sourceLabel:geo?.sourceLabel||'Lightcast',sourcePopulation:geo?.sourcePopulation||null,sourceVersion:data?.version||null,entryHourly:m.entryHourly??null,medianHourly:m.medianHourly??null,experiencedHourly:m.experiencedHourly??null,employment:m.employment??null,annualOpenings:m.annualOpenings??null,growthPct:m.growthPct??null,typicalEducation:m.typicalEducation||'',typicalOjt:m.typicalOjt||'',workExperience:m.workExperience||o.workExperience||'',preparation:prepSummary(m),wageWarning:wageWarning(m)},
+      snapshot:{sourceLabel:(geo?.sourceLabel||'Lightcast')+(m.wageFallback?' • Wages: '+m.wageSourceLabel:''),wageGeographyKey:m.wageGeographyKey,wageSourceLabel:m.wageSourceLabel,wageFallback:m.wageFallback,sourcePopulation:geo?.sourcePopulation||null,sourceVersion:data?.version||null,entryHourly:m.entryHourly??null,medianHourly:m.medianHourly??null,experiencedHourly:m.experiencedHourly??null,employment:m.employment??null,annualOpenings:m.annualOpenings??null,growthPct:m.growthPct??null,typicalEducation:m.typicalEducation||'',typicalOjt:m.typicalOjt||'',workExperience:m.workExperience||o.workExperience||'',preparation:prepSummary(m),wageWarning:wageWarning(m)},
       answers
     };
     persist();renderResults();
