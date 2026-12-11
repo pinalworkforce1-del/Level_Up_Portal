@@ -50,7 +50,13 @@ def overlay(snapshot):
         if k=="pinal":
             require(rows==original_pinal["occupations"] and d["sourceSha256"]==original_pinal["sourceSha256"],"Pinal pilot changed")
         g=snapshot["geographies"][k]
-        require(d["label"]==g["label"],f"{k}: geography label mismatch")
+        # Statewide labels in the legacy display catalog may include a statewide suffix.
+        # Keep the established display label and verify source identity independently.
+        if k in ("az","nm"):
+            state = {"az":"Arizona","nm":"New Mexico"}[k]
+            require(d["label"]==state and re.fullmatch(re.escape(state)+r"(?:\s*[–—-]?\s*\(?statewide\)?)?",g["label"],re.I),f"{k}: geography label mismatch: {g['label']!r}")
+        else:
+            require(d["label"]==g["label"],f"{k}: geography label mismatch: {g['label']!r}")
         snapshot["geographies"][k]={**g,"occupations":rows,"sourcePopulation":"Employees","sourceSha256":d["sourceSha256"],"sourceLabel":d["sourceLabel"],"projectionPeriod":d["projectionPeriod"]}
     snapshot["version"]="2026.4-employees-all19-20261210"
     verify(snapshot)
