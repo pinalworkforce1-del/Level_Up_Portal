@@ -339,7 +339,7 @@
     try{
       const path=frame.contentWindow?.location?.pathname||'';
       if(path&&!path.endsWith('/career-skill-tree/life-plan-completion.html')){
-        window.location.href='../';
+        window.location.href=window.LevelUpCareerEntry?.returnUrl || '../';
         return;
       }
     }catch(_){}
