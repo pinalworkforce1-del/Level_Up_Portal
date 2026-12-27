@@ -13,7 +13,7 @@
 <body>
   <header class="topbar">
     <div><span>LEVEL UP</span><strong>EXPLORE CAREERS</strong></div>
-    <a href="../">← Career Tree Map</a>
+    <a href="../" data-career-return>← Career Tree Map</a>
   </header>
 
   <main class="page">
@@ -24,7 +24,7 @@
     </section>
 
     <section class="panel" id="interestPanel">
-      <div class="section-head"><div><span class="eyebrow">1 • YOUR INTEREST CLUES</span><h2>What did Discover Me tell you?</h2></div><a class="text-link" href="../discover-me/">Open Discover Me ↗</a></div>
+      <div class="section-head"><div><span class="eyebrow">1 • YOUR INTEREST CLUES</span><h2>What did Discover Me tell you?</h2></div><a class="text-link" href="../discover-me/" data-career-next>Open Discover Me ↗</a></div>
       <div id="interestContent" class="interest-content"></div>
     </section>
 
@@ -74,7 +74,7 @@
     <section class="panel saved-panel" id="savedPanel">
       <div class="section-head">
         <div><span class="eyebrow">5 • KEEP EXPLORING</span><h2>My career possibilities</h2><p>Save up to five occupations. These choices will be available to Work + Life Plan and the rest of Career Tree.</p></div>
-        <div class="saved-panel-actions"><button id="viewSavedExplorations" class="secondary-btn saved-explorations-button" type="button">View Saved Explorations (0)</button><a class="primary-link" href="../">Return to Career Tree Map →</a></div>
+        <div class="saved-panel-actions"><button id="viewSavedExplorations" class="secondary-btn saved-explorations-button" type="button">View Saved Explorations (0)</button><a class="primary-link" href="../" data-career-return>Return to Career Tree Map →</a></div>
       </div>
       <div id="savedCareers" class="saved-careers"></div>
     </section>
@@ -96,5 +96,6 @@
   <script src="app-stable2.js?v=20261210-employees19"></script>
   <script src="saved-explorations.js?v=20261210-restore1"></script>
   <script src="module-progress-sync.js?v=20261210-restore1"></script>
+  <script src="../../career-tree-entry-context.js?v=20261227-1"></script>
 </body>
 </html>
