@@ -22,14 +22,14 @@ const RANKINGS = {
   all: [["JordanStar", 12850], ["MayaQuest", 11940], ["TaylorPlays", 10420], ["AlexMoves", 9850], ["SkillScout", 8720]],
 } as const;
 
-export function OpportunityPlaza({ alternateWorld, onClose }: {
-  alternateWorld: boolean; onSwitchWorld: () => void; canSwitchWorld: boolean; onClose: () => void;
+export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClose }: {
+  alternateWorld: boolean; initialScreen?: "map" | "lab"; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const arcadeEntry = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const labEntry = useRef<HTMLButtonElement>(null);
-  const [screen, setScreen] = useState<"map" | "arcade" | "lab">("map");
+  const [screen, setScreen] = useState<"map" | "arcade" | "lab">(initialScreen);
   const inDestination = screen !== "map";
   const arcade = screen === "arcade";
   const lab = screen === "lab";
@@ -80,13 +80,13 @@ export function OpportunityPlaza({ alternateWorld, onClose }: {
         </div>
         <p className="lu-plaza-note">Optional destinations · Explore at your own pace.</p>
       </> : lab ? <section className="lu-plaza-lab" aria-label="Career Lab activities">
-        {CAREER_ACTIVITIES.map(({ title, description, href, Icon }) => <a key={href} className="lu-plaza-activity" href={CAREER_BASE + href} target="_blank" rel="noopener noreferrer">
+        {CAREER_ACTIVITIES.map(({ title, description, href, Icon }) => <a key={href} className="lu-plaza-activity" href={CAREER_BASE + href + "?careerFrom=plaza"}>
           <Icon size={32} aria-hidden="true" />
           <h2>{title}</h2>
           <p>{description}</p>
           <span>Open activity <ArrowUpRight size={16} aria-hidden="true" /></span>
         </a>)}
-        <p className="lu-plaza-note">These are the existing Career Tree activities. Each opens in a new tab, so you can return to the plaza whenever you like. Your activities use their existing save and progress features.</p>
+        <p className="lu-plaza-note">Explore any activity and return directly to Career Lab. Your existing activity progress is preserved.</p>
       </section> : <div className="lu-plaza-lobby">
         <section className="lu-plaza-panel">
           <p className="lu-plaza-kicker">DISCOVERY DISTRICT · 6 CHALLENGES</p>
