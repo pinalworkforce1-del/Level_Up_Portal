@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Gamepad2, Trophy, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Compass, FlaskConical, Gamepad2, MapPin, Trophy, Wallet, X } from "lucide-react";
 import "./opportunity-plaza.css";
 
 const GAME_URL = "https://skill-swipe-arcade-test-aaronmoonjr-3945.vercel.app/";
 const BASE = import.meta.env.BASE_URL + "opportunity-plaza/";
+const CAREER_BASE = import.meta.env.BASE_URL + "career-tree-next/";
+const CAREER_ACTIVITIES = [
+  { title: "Discover Me", description: "Explore your interests with the O*NET Mini Interest Profiler.", href: "discover-me/", Icon: Compass },
+  { title: "Explore Careers", description: "Compare occupations, work preferences, preparation and local labor-market information.", href: "explore-careers/", Icon: MapPin },
+  { title: "Work + Life Plan", description: "Compare earnings and everyday expenses to see how a career could support the life you want.", href: "work-life-plan/", Icon: Wallet },
+] as const;
 const DESTINATIONS = [
   { id: "arcade", title: "ARCADE", immersive: [20, 77], relaxed: [20, 77] },
   { id: "expo", title: "Opportunity EXPO", immersive: [22, 33], relaxed: [22, 34] },
   { id: "nova", title: "Nova's Studio", immersive: [50, 30], relaxed: [50, 25] },
-  { id: "lab", title: "Career Lab", immersive: [79, 34], relaxed: [80, 35] },
+  { id: "lab", title: "Career Lab", immersive: [79, 37], relaxed: [80, 40] },
   { id: "resource", title: "Resource Hub", immersive: [84, 78], relaxed: [82, 77] },
 ] as const;
 const RANKINGS = {
@@ -22,7 +28,11 @@ export function OpportunityPlaza({ alternateWorld, onSwitchWorld, canSwitchWorld
   const dialog = useRef<HTMLDialogElement>(null);
   const arcadeEntry = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const [arcade, setArcade] = useState(false);
+  const labEntry = useRef<HTMLButtonElement>(null);
+  const [screen, setScreen] = useState<"map" | "arcade" | "lab">("map");
+  const inDestination = screen !== "map";
+  const arcade = screen === "arcade";
+  const lab = screen === "lab";
   const [period, setPeriod] = useState<"week" | "all">("week");
   const [failedArtwork, setFailedArtwork] = useState<string[]>([]);
   const artwork = BASE + (alternateWorld ? "relaxed.webp" : "immersive.webp");
@@ -33,17 +43,18 @@ export function OpportunityPlaza({ alternateWorld, onSwitchWorld, canSwitchWorld
     if (el && !el.open) el.showModal();
     return () => { if (el?.open) el.close(); previous?.focus(); };
   }, []);
-  useEffect(() => { if (arcade) back.current?.focus(); }, [arcade]);
-  function leaveArcade() {
-    setArcade(false);
-    requestAnimationFrame(() => arcadeEntry.current?.focus());
+  useEffect(() => { if (inDestination) back.current?.focus(); }, [inDestination]);
+  function leaveDestination() {
+    const entry = lab ? labEntry : arcadeEntry;
+    setScreen("map");
+    requestAnimationFrame(() => entry.current?.focus());
   }
 
   return <dialog className="lu-plaza" ref={dialog} aria-labelledby="lu-plaza-title"
-    onCancel={event => { event.preventDefault(); if (arcade) leaveArcade(); else onClose(); }}>
+    onCancel={event => { event.preventDefault(); if (inDestination) leaveDestination(); else onClose(); }}>
     <div className="lu-plaza-header">
-      <button type="button" className="lu-plaza-back" ref={back} onClick={arcade ? leaveArcade : onClose}>
-        <ArrowLeft size={18} /> {arcade ? "Return to Plaza" : "Return to Opportunity City"}
+      <button type="button" className="lu-plaza-back" ref={back} onClick={inDestination ? leaveDestination : onClose}>
+        <ArrowLeft size={18} /> {inDestination ? "Return to Plaza" : "Return to Opportunity City"}
       </button>
       {canSwitchWorld && <div className="lu-plaza-modes" role="group" aria-label="Display mode">
         <button type="button" aria-pressed={!alternateWorld} onClick={() => { if (alternateWorld) onSwitchWorld(); }}>Immersive</button>
@@ -53,26 +64,34 @@ export function OpportunityPlaza({ alternateWorld, onSwitchWorld, canSwitchWorld
     </div>
     <div className="lu-plaza-content">
       <p className="lu-plaza-kicker">LEVEL UP · OPPORTUNITY CITY</p>
-      <h1 id="lu-plaza-title">{arcade ? "ARCADE" : "Opportunity Plaza"}</h1>
-      <p>{arcade ? "Play. Practice. Compete." : "Explore at your own pace. Play, practice and discover new opportunities."}</p>
-      {!arcade ? <>
+      <h1 id="lu-plaza-title">{arcade ? "ARCADE" : lab ? "Career Lab" : "Opportunity Plaza"}</h1>
+      <p>{arcade ? "Play. Practice. Compete." : lab ? "Explore career possibilities and see how they could fit your life." : "Explore at your own pace. Play, practice and discover new opportunities."}</p>
+      {screen === "map" ? <>
         <div className="lu-plaza-map" data-artwork-missing={missingArtwork}>
-          {!missingArtwork && <img key={artwork} src={artwork} alt={alternateWorld ? "Illustrated plaza with golden paths, five buildings and a central fountain" : "Neon pedestrian plaza at twilight with a brightly lit arcade and four future destinations"} onError={() => setFailedArtwork(old => [...old, artwork])} />}
-          {missingArtwork && <p className="lu-plaza-missing" role="status">Plaza artwork is unavailable. You can still enter the arcade.</p>}
+          {!missingArtwork && <img key={artwork} src={artwork} alt={alternateWorld ? "Illustrated plaza with golden paths, five buildings and a central fountain" : "Neon pedestrian plaza at twilight with an open arcade and Career Lab"} onError={() => setFailedArtwork(old => [...old, artwork])} />}
+          {missingArtwork && <p className="lu-plaza-missing" role="status">Plaza artwork is unavailable. You can still enter ARCADE and Career Lab.</p>}
           {DESTINATIONS.map(destination => {
             const [x,y] = alternateWorld ? destination.relaxed : destination.immersive;
             const style = { left: x + "%", top: y + "%" };
-            return destination.id === "arcade" ?
-              <button type="button" key={destination.id} ref={arcadeEntry} className="lu-plaza-spot lu-plaza-open" style={style} onClick={() => setArcade(true)} aria-label="Enter ARCADE">
-                <Gamepad2 size={18} /> <strong>ARCADE</strong><small>OPEN NOW</small>
+            return destination.id === "arcade" || destination.id === "lab" ?
+              <button type="button" key={destination.id} ref={destination.id === "arcade" ? arcadeEntry : labEntry} className={`lu-plaza-spot lu-plaza-open lu-plaza-spot-${destination.id}`} style={style} onClick={() => setScreen(destination.id === "arcade" ? "arcade" : "lab")} aria-label={`Enter ${destination.title}`}>
+                {destination.id === "arcade" ? <Gamepad2 size={18} /> : <FlaskConical size={18} />} <strong>{destination.title}</strong><small>OPEN NOW</small>
               </button> :
               <div key={destination.id} className="lu-plaza-spot lu-plaza-soon" style={style}>
                 <strong>{destination.title}</strong><small>COMING SOON</small>
               </div>;
           })}
         </div>
-        <p className="lu-plaza-note">Optional exploration · No impact on Learning Points or curriculum progression.</p>
-      </> : <div className="lu-plaza-lobby">
+        <p className="lu-plaza-note">Optional destinations · Explore at your own pace.</p>
+      </> : lab ? <section className="lu-plaza-lab" aria-label="Career Lab activities">
+        {CAREER_ACTIVITIES.map(({ title, description, href, Icon }) => <a key={href} className="lu-plaza-activity" href={CAREER_BASE + href} target="_blank" rel="noopener noreferrer">
+          <Icon size={32} aria-hidden="true" />
+          <h2>{title}</h2>
+          <p>{description}</p>
+          <span>Open activity <ArrowUpRight size={16} aria-hidden="true" /></span>
+        </a>)}
+        <p className="lu-plaza-note">These are the existing Career Tree activities. Each opens in a new tab, so you can return to the plaza whenever you like. Your activities use their existing save and progress features.</p>
+      </section> : <div className="lu-plaza-lobby">
         <section className="lu-plaza-panel">
           <p className="lu-plaza-kicker">DISCOVERY DISTRICT · 6 CHALLENGES</p>
           <h2>Skill Swipe ⚡</h2>
