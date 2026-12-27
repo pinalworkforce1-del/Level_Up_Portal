@@ -22,7 +22,7 @@ const RANKINGS = {
   all: [["JordanStar", 12850], ["MayaQuest", 11940], ["TaylorPlays", 10420], ["AlexMoves", 9850], ["SkillScout", 8720]],
 } as const;
 
-export function OpportunityPlaza({ alternateWorld, onSwitchWorld, canSwitchWorld, onClose }: {
+export function OpportunityPlaza({ alternateWorld, onClose }: {
   alternateWorld: boolean; onSwitchWorld: () => void; canSwitchWorld: boolean; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -56,10 +56,6 @@ export function OpportunityPlaza({ alternateWorld, onSwitchWorld, canSwitchWorld
       <button type="button" className="lu-plaza-back" ref={back} onClick={inDestination ? leaveDestination : onClose}>
         <ArrowLeft size={18} /> {inDestination ? "Return to Plaza" : "Return to Opportunity City"}
       </button>
-      {canSwitchWorld && <div className="lu-plaza-modes" role="group" aria-label="Display mode">
-        <button type="button" aria-pressed={!alternateWorld} onClick={() => { if (alternateWorld) onSwitchWorld(); }}>Immersive</button>
-        <button type="button" aria-pressed={alternateWorld} onClick={() => { if (!alternateWorld) onSwitchWorld(); }}>Relaxed</button>
-      </div>}
       <button type="button" className="lu-plaza-close" aria-label="Return to Opportunity City" onClick={onClose}><X size={22} /></button>
     </div>
     <div className="lu-plaza-content">
