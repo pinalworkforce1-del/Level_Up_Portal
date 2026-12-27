@@ -28,6 +28,12 @@ if "function launchMockInterview()" not in text:
 
 actions_old = """              {activeDistrict.key === "plaza" ? <button disabled>Opportunity Plaza is the hub</button> : activeDistrict.key === "career" ? <button className="primary-action" onClick={() => navigate(activeDistrict.href)}>Open Career Tree <ChevronRight /></button> : <button className={activeState === "locked" ? "locked-action" : "primary-action"} disabled={activeState === "locked"} onClick={() => enterDistrict(activeDistrict)}>{activeState === "complete" ? "Revisit District" : activeState === "started" ? "Continue District" : activeState === "current" ? "Enter District" : "Locked — complete the previous step"}<ChevronRight /></button>}
 """
+if actions_old not in text:
+    actions_old = actions_old.replace(
+        '<button disabled>Opportunity Plaza is the hub</button>',
+        '<button type="button" className="primary-action" onClick={openPlaza}>Enter Opportunity Plaza <ChevronRight /></button>',
+        1,
+    )
 actions_new = actions_old + """              {activeDistrict.key === "interview" && activeState === "complete" ? <button className="primary-action" onClick={launchMockInterview}><Sparkles /> Practice Mock Interview</button> : null}
 """
 
