@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <div class="brand"><span>LEVEL UP · CAREER TREE</span><strong>MY PATH FORWARD</strong></div>
-    <nav aria-label="Back navigation"><a href="../discover-me/">← Discover Me</a><a href="../">Career Tree Map</a></nav>
+    <nav aria-label="Back navigation"><a href="../discover-me/" data-career-next>← Discover Me</a><a href="../" data-career-return>Career Tree Map</a></nav>
   </header>
   <main class="page">
     <section class="hero">
@@ -23,7 +23,7 @@
     <section class="panel gate" id="gate" role="status" aria-live="polite">
       <h2 id="gateTitle">Checking your Level Up journey…</h2>
       <p id="gateDetail">This optional activity becomes available after completing Discover Me's O*NET interest profiler, regardless of your region.</p>
-      <div class="actions"><a href="../discover-me/" class="btn secondary">Discover Me</a><a href="../explore-careers/" class="btn secondary">Explore Careers</a></div>
+      <div class="actions"><a href="../discover-me/" data-career-next class="btn secondary">Discover Me</a><a href="../explore-careers/" data-career-next class="btn secondary">Explore Careers</a></div>
     </section>
     <div id="activity" hidden>
       <div class="notice privacy"><strong><span aria-hidden="true">🔒</span> Your privacy matters.</strong>
@@ -86,7 +86,7 @@
             <button class="btn secondary" id="saveDraft" type="button">Save draft</button>
             <button class="btn primary" id="finishActivity" type="button">Finish for now & save</button>
             <button class="btn secondary" id="printSummary" type="button">Print / Save as PDF</button>
-            <a href="../explore-careers/" class="btn outline">Continue to Explore Careers →</a>
+            <a href="../explore-careers/" data-career-next class="btn outline">Continue to Explore Careers →</a>
           </div>
           <p id="lastSaved" class="small muted"></p>
         </section>
@@ -103,5 +103,6 @@
   <script src="../../career-tree-restore.js?v=20261210-1"></script>
   <script src="../../career-tree-sync.js?v=20261210-1"></script>
   <script src="./app.js?v=20261210-restore1"></script>
+  <script src="../../career-tree-entry-context.js?v=20261227-1"></script>
 </body>
 </html>
