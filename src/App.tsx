@@ -162,7 +162,7 @@ const EXPLORE_POSITIONS: Record<DistrictKey, { left: string; top: string }> = {
   firstday: { left: "91%", top: "52%" },
   money: { left: "36%", top: "51%" },
   career: { left: "82%", top: "73%" },
-  plaza: { left: "70%", top: "59%" },
+  plaza: { left: "57.4%", top: "43.4%" },
 };
 
 const JOURNEY_POSITIONS: Partial<Record<DistrictKey, { left: string; top: string }>> = {
@@ -173,6 +173,9 @@ const JOURNEY_POSITIONS: Partial<Record<DistrictKey, { left: string; top: string
   money: { left: "33.2%", top: "53.4%" },
 };
 
+const PLAZA_ENTRANCE = { left: "63.1%", top: "39.7%" };
+const ALT_PLAZA_ENTRANCE = { left: "50%", top: "36.7%" };
+
 const ALT_WORLD_ASSET = BASE + "opportunity-city/alternate-city.webp";
 const WORLD_KEY = "level-up-home-world-v1";
 const ALT_EXPLORE: typeof EXPLORE_POSITIONS = {
@@ -182,7 +185,7 @@ const ALT_EXPLORE: typeof EXPLORE_POSITIONS = {
   firstday: { left: "96%", top: "44%" },
   money: { left: "28%", top: "43%" },
   career: { left: "90%", top: "70%" },
-  plaza: { left: "58%", top: "45%" },
+  plaza: { left: "58.7%", top: "45%" },
 };
 const ALT_JOURNEY: typeof JOURNEY_POSITIONS = {
   discovery: { left: "16%", top: "79%" },
@@ -288,6 +291,7 @@ export function App() {
   const [plazaOpen, setPlazaOpen] = useState(() => new URLSearchParams(window.location.search).get("plaza") === "career-lab");
   const [plazaEntry, setPlazaEntry] = useState<"map" | "lab">(() => new URLSearchParams(window.location.search).get("plaza") === "career-lab" ? "lab" : "map");
   const plazaLaunchRef = useRef<HTMLButtonElement>(null);
+  const plazaEntryTrigger = useRef<HTMLButtonElement | null>(null);
   const [districtPlaying, setDistrictPlaying] = useState(false);
   const [welcomeGate, setWelcomeGate] = useState(false);
   const [welcomePlaying, setWelcomePlaying] = useState(false);
@@ -595,7 +599,8 @@ export function App() {
     setActiveKey(null);
   }
 
-  function openPlaza() {
+  function openPlaza(event?: { currentTarget: HTMLButtonElement }) {
+    plazaEntryTrigger.current = event?.currentTarget ?? null;
     stopWelcome();
     closeDistrict();
     setPlazaEntry("map");
@@ -610,7 +615,11 @@ export function App() {
       url.searchParams.delete("plaza");
       window.history.replaceState(window.history.state, "", url.href);
     }
-    requestAnimationFrame(() => plazaLaunchRef.current?.focus());
+    requestAnimationFrame(() => {
+      const trigger = plazaEntryTrigger.current;
+      (trigger?.isConnected ? trigger : plazaLaunchRef.current)?.focus();
+      plazaEntryTrigger.current = null;
+    });
   }
 
   function toggleDistrictAudio() {
@@ -738,6 +747,26 @@ export function App() {
         @media(max-width:760px) {.city-utility-row {width:calc(100% - .6rem);flex-wrap:wrap}.city-utility-row .offline-access {flex:1 1 100%}.city-utility-row .city-utility-controls {margin-left:auto}.city-utility-row .city-utility-controls button:nth-child(2) {display:inline-flex}.polished-hud .brand-mark {width:32px;height:32px;flex-shrink:0}.polished-hud .brand {gap:.35rem}.polished-hud .brand strong {font-size:.8rem}.polished-hud .brand div span {font-size:.52rem;letter-spacing:.04em}.polished-hud .account-actions {flex-wrap:wrap}.polished-hud .world-choice button {font-size:.65rem;min-height:36px}}
         @media(max-width:520px) {.polished-hud {grid-template-columns:1fr auto;gap:.35rem}.polished-hud .account-actions {display:contents}.polished-hud .world-choice {grid-column:1/-1;grid-row:3;justify-content:center}.polished-hud .world-choice button {flex:1}.polished-hud .account-actions>.icon-button {grid-row:1;grid-column:2}.polished-hud .account-actions>.icon-button:not(:last-child) {grid-column:1;justify-self:end}.polished-hud .header-stats {grid-row:2}.city-utility-row .city-utility-controls button {min-height:36px;font-size:.7rem}}
 
+        .opportunity-stage .explore-icon.plaza-info {transition:transform .16s,box-shadow .16s}
+        .opportunity-stage .journey-marker.plaza-destination {border-color:#ffe477;color:#fff7d4;background:#4b2b08ed;box-shadow:0 0 14px #ffc629a6,0 0 24px #ff9c2d66}
+        .opportunity-stage .journey-marker.plaza-destination:hover,.opportunity-stage .journey-marker.plaza-destination:focus-visible {transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 22px #ffd467;outline:2px solid #fff5ca;outline-offset:2px}
+        .opportunity-stage .journey-marker.plaza-destination::after {border-color:#ffe47788;color:#fff3bd}
+        @media(max-width:1000px) {
+          .opportunity-stage .journey-marker.plaza-destination {top:calc(42.5% - 44px)!important}
+          .alternate-world .journey-marker.plaza-destination {top:calc(36% - 44px)!important}
+          .alternate-world .explore-icon.plaza-info {top:calc(36% + 44px)!important}
+        }
+        @media(max-width:760px) {
+          .opportunity-stage .explore-icon.plaza-info {left:53.5%!important;top:48%!important}
+          .alternate-world .explore-icon.plaza-info {left:59%!important;top:calc(36% + 44px)!important}
+        }
+        @media(max-width:480px) {
+          .alternate-world .journey-marker.plaza-destination {left:54%!important}
+        }
+        @media(max-width:350px) {
+          .opportunity-stage:not(.alternate-world) .explore-icon.plaza-info {left:47.5%!important;top:43.5%!important}
+          .alternate-world .explore-icon.plaza-info {left:40%!important;top:48%!important}
+        }
         .alternate-world .checkpoint-marker {left:59%;top:36%}
         .alternate-world .secret-marker,.alternate-world .shadow-complete {left:50%;top:65%}
         .alternate-world .opportunity-map {object-fit:fill}
@@ -767,7 +796,7 @@ export function App() {
         {(Object.keys(EXPLORE_POSITIONS) as DistrictKey[]).map((key) => (
           <button
             key={`explore-${key}`}
-            className="explore-icon"
+            className={`explore-icon${key === "plaza" ? " plaza-info" : ""}`}
             style={explorePositions[key]}
             onClick={() => openDistrict(key)}
             aria-label={`Explore ${DISTRICTS[key].title}`}
@@ -790,6 +819,10 @@ export function App() {
             data-label={state === "complete" ? "Complete" : state === "current" ? "Enter" : state === "started" ? "Continue" : "Locked"}
           >{state === "complete" ? <Check /> : state === "locked" ? <LockKeyhole /> : <MapPin />}</button>;
         })}
+
+        <button type="button" className="journey-marker plaza-destination"
+          style={alternateWorld ? ALT_PLAZA_ENTRANCE : PLAZA_ENTRANCE}
+          onClick={openPlaza} aria-label="Enter Opportunity Plaza" data-label="Enter Plaza"><MapPin /></button>
 
         {confidenceVisible ? <button
           className={`checkpoint-marker ${confidenceComplete ? "complete" : currentModuleId === "confidence-checkpoint" ? "current" : "started"}`}
