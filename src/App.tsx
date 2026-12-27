@@ -21,6 +21,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { configured, redirectUrl, supabase } from "./supabase";
 import { OfflinePanel } from "./OfflinePanel";
+import { OpportunityPlaza } from "./OpportunityPlaza";
 import { flushOfflineProgress, mergeOfflineProgress } from "./offlineProgress";
 
 type ProgressRow = {
@@ -146,9 +147,9 @@ const DISTRICTS: Record<DistrictKey, District> = {
     key: "plaza",
     title: "Opportunity Plaza",
     kicker: "The center of your Level Up journey.",
-    what: "As you complete experiences, your path through Opportunity City will change and new opportunities may appear.",
-    practice: "See progress • discover what opens next",
-    leave: "A clear view of where you’ve been and what may come next.",
+    what: "Visit the ARCADE for workforce-themed games or explore career options in Career Lab. More destinations are coming soon.",
+    practice: "Workforce vocabulary • career exploration • work and life planning",
+    leave: "New ways to practice and explore outside your core journey.",
     special: "Opportunity Plaza is your hub — not another assignment.",
     audio: "nova-plaza.mp3",
   },
@@ -284,6 +285,8 @@ export function App() {
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
   const [activeKey, setActiveKey] = useState<DistrictKey | null>(null);
+  const [plazaOpen, setPlazaOpen] = useState(false);
+  const plazaLaunchRef = useRef<HTMLButtonElement>(null);
   const [districtPlaying, setDistrictPlaying] = useState(false);
   const [welcomeGate, setWelcomeGate] = useState(false);
   const [welcomePlaying, setWelcomePlaying] = useState(false);
@@ -591,6 +594,12 @@ export function App() {
     setActiveKey(null);
   }
 
+  function openPlaza() {
+    stopWelcome();
+    closeDistrict();
+    setPlazaOpen(true);
+  }
+
   function toggleDistrictAudio() {
     const audio = districtAudioRef.current;
     if (!audio || !activeKey) return;
@@ -688,7 +697,8 @@ export function App() {
       </section> : null}
       <div className="city-utility-row">
         <OfflinePanel currentModuleId={currentModuleId} />
-        <div className="map-controls city-utility-controls" aria-label="Welcome and audio controls">
+        <div className="map-controls city-utility-controls" aria-label="City navigation and audio controls">
+          <button type="button" className="lu-plaza-launch" ref={plazaLaunchRef} onClick={openPlaza}><MapPin /> Opportunity Plaza <ChevronRight /></button>
           <button type="button" onClick={playWelcome} aria-label="Replay welcome"><RotateCcw /> Replay Welcome</button>
           {welcomePlaying && <button type="button" onClick={skipWelcome} aria-label="Skip welcome">Skip</button>}
           <button type="button" onClick={toggleWelcomeAudio} aria-label={welcomeMuted ? "Unmute audio" : "Mute audio"} aria-pressed={!welcomeMuted}>{welcomeMuted ? <VolumeX /> : <Volume2 />} Audio</button>
@@ -801,13 +811,14 @@ export function App() {
             {activeDistrict.special ? <div className="district-special">{activeDistrict.special}</div> : null}
             <div className="district-actions">
               <button className={districtPlaying ? "audio-playing" : ""} onClick={toggleDistrictAudio}>{districtPlaying ? <Pause /> : <Volume2 />} {districtPlaying ? "Pause Nova" : "Hear Nova"}</button>
-              {activeDistrict.key === "plaza" ? <button disabled>Opportunity Plaza is the hub</button> : activeDistrict.key === "career" ? <button className="primary-action" onClick={() => navigate(activeDistrict.href)}>Open Career Tree <ChevronRight /></button> : <button className={activeState === "locked" ? "locked-action" : "primary-action"} disabled={activeState === "locked"} onClick={() => enterDistrict(activeDistrict)}>{activeState === "complete" ? "Revisit District" : activeState === "started" ? "Continue District" : activeState === "current" ? "Enter District" : "Locked — complete the previous step"}<ChevronRight /></button>}
+              {activeDistrict.key === "plaza" ? <button type="button" className="primary-action" onClick={openPlaza}>Enter Opportunity Plaza <ChevronRight /></button> : activeDistrict.key === "career" ? <button className="primary-action" onClick={() => navigate(activeDistrict.href)}>Open Career Tree <ChevronRight /></button> : <button className={activeState === "locked" ? "locked-action" : "primary-action"} disabled={activeState === "locked"} onClick={() => enterDistrict(activeDistrict)}>{activeState === "complete" ? "Revisit District" : activeState === "started" ? "Continue District" : activeState === "current" ? "Enter District" : "Locked — complete the previous step"}<ChevronRight /></button>}
             </div>
             <p className="progress-note">Exploring this card does not write to Supabase, award XP, mark completion, or unlock a district.</p>
             <audio ref={districtAudioRef} preload="none" onEnded={() => setDistrictPlaying(false)} />
           </div>
         </div> : null}
       </section>
+      {plazaOpen && <OpportunityPlaza alternateWorld={alternateWorld} onSwitchWorld={switchWorld} canSwitchWorld={altAvailable} onClose={() => { setPlazaOpen(false); requestAnimationFrame(() => plazaLaunchRef.current?.focus()); }} />}
     </main>
   );
 }
