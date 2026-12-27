@@ -285,7 +285,8 @@ export function App() {
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
   const [activeKey, setActiveKey] = useState<DistrictKey | null>(null);
-  const [plazaOpen, setPlazaOpen] = useState(false);
+  const [plazaOpen, setPlazaOpen] = useState(() => new URLSearchParams(window.location.search).get("plaza") === "career-lab");
+  const [plazaEntry, setPlazaEntry] = useState<"map" | "lab">(() => new URLSearchParams(window.location.search).get("plaza") === "career-lab" ? "lab" : "map");
   const plazaLaunchRef = useRef<HTMLButtonElement>(null);
   const [districtPlaying, setDistrictPlaying] = useState(false);
   const [welcomeGate, setWelcomeGate] = useState(false);
@@ -597,7 +598,19 @@ export function App() {
   function openPlaza() {
     stopWelcome();
     closeDistrict();
+    setPlazaEntry("map");
     setPlazaOpen(true);
+  }
+
+  function closePlaza() {
+    setPlazaOpen(false);
+    setPlazaEntry("map");
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("plaza") === "career-lab") {
+      url.searchParams.delete("plaza");
+      window.history.replaceState(window.history.state, "", url.href);
+    }
+    requestAnimationFrame(() => plazaLaunchRef.current?.focus());
   }
 
   function toggleDistrictAudio() {
@@ -818,7 +831,7 @@ export function App() {
           </div>
         </div> : null}
       </section>
-      {plazaOpen && <OpportunityPlaza alternateWorld={alternateWorld} onSwitchWorld={switchWorld} canSwitchWorld={altAvailable} onClose={() => { setPlazaOpen(false); requestAnimationFrame(() => plazaLaunchRef.current?.focus()); }} />}
+      {plazaOpen && <OpportunityPlaza alternateWorld={alternateWorld} initialScreen={plazaEntry} onClose={closePlaza} />}
     </main>
   );
 }
