@@ -10,12 +10,14 @@
   <link rel="stylesheet" href="completion-fix.css">
   <link rel="stylesheet" href="fdc-header-standard-v1.css">
   <link rel="stylesheet" href="fdc-rich-accessibility-v1.css">
+  <link rel="stylesheet" href="fdc-mode-v1.css">
 </head>
 <body>
-  <header class="hud fdc-standard-header">
+  <div id="fdc-modebar"><div class="fdc-mode-actions" role="group" aria-label="Choose First Day Challenge presentation"><button id="fdc-mode-immersive" aria-pressed="true" disabled>Immersive</button><button id="fdc-mode-classic" aria-pressed="false" disabled>Classic</button><button id="fdc-mode-city" disabled>← Opportunity City</button></div><span id="fdc-view-status" role="status" aria-live="polite">Loading progress…</span></div>
+  <header id="fdc-native-header" class="hud fdc-standard-header">
     <div class="brand"><span class="badge">LU</span><div><b>LEVEL UP</b><small>FIRST DAY CHALLENGE</small></div></div>
     <div class="mission">
-      <div class="mission-row"><span id="sceneTitle">YOUR FIRST SHIFT</span><span id="sceneCount">SCENE 1 OF 18</span><b id="xp">0 XP</b></div>
+      <div class="mission-row"><span id="sceneTitle">YOUR FIRST SHIFT</span><span id="sceneCount">SCENE 1 OF 18</span><b id="xp">0 Learning Points</b></div>
       <div class="progress"><i id="progressFill"></i></div>
     </div>
     <div class="score fdc-header-utils">
@@ -24,7 +26,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="fdc-native-main">
     <section class="stage" id="stage" aria-live="polite">
       <img id="sceneImage" alt="First Day Challenge scene">
       <div class="caption-backdrop" id="captionBackdrop"></div>
@@ -45,6 +47,7 @@
       <span id="status">Narration ready</span>
     </nav>
   </main>
+  <div id="fdc-frame-host" hidden></div>
 
   <dialog id="lessonDialog">
     <div class="dialog-head"><div><small>FIRST DAY CHALLENGE · MICRO LESSON</small><h2 id="dialogTitle"></h2></div><button class="close" aria-label="Close">×</button></div>
@@ -84,10 +87,12 @@
       <button id="returnFinal">Return to Opportunity City →</button>
     </div>
   </dialog>
-  <script src="app-gold-playpause-v2.js"></script>
+  <script src="../offline-progress.js"></script>
+  <script src="fdc-shared-progress-v1.js"></script>
+  <script src="fdc-app-shared-v1.js"></script>
   <script src="ux-standard-v16.js"></script>
-  <script src="completion-sync-fix.js"></script>
+  <script src="fdc-classic-host-v1.js"></script>
   <script defer src="../offline-client.js"></script>
-  <script defer src="../offline-progress.js"></script>
 </body>
 </html>
+
