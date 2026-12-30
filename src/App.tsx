@@ -384,7 +384,7 @@ export function App() {
       if (!active) return;
       const savedArea = areaProfile.data?.county?.trim() || "";
       const areaCacheKey = `level-up-confirmed-area:${session.user.id}`;
-      const confirmedArea = areaProfile.error && !navigator.onLine ? localStorage.getItem(areaCacheKey) || "" : savedArea;
+      const confirmedArea = areaProfile.error ? localStorage.getItem(areaCacheKey) || "" : savedArea;
       if (confirmedArea) {
         if (!areaProfile.error) localStorage.setItem(areaCacheKey, confirmedArea);
         setCounty(confirmedArea as "Pinal" | "Northern" | "UFO - Eastern New Mexico");
@@ -510,12 +510,16 @@ export function App() {
     setSavingArea(true);
     setAreaMessage("");
     // Another session or a staff member may have set the area in the meantime.
-    const { error } = await supabase.from("profiles").update({ county: areaChoice, updated_at: new Date().toISOString() })
-      .eq("user_id", session.user.id).or("county.is.null,county.eq.");
+    const update = { county: areaChoice, updated_at: new Date().toISOString() };
+    const first = await supabase.from("profiles").update(update)
+      .eq("user_id", session.user.id).is("county", null).select("county").maybeSingle();
+    const second = !first.error && !first.data
+      ? await supabase.from("profiles").update(update).eq("user_id", session.user.id).eq("county", "").select("county").maybeSingle()
+      : null;
     const { data, error: readError } = await supabase.from("profiles").select("county").eq("user_id", session.user.id).maybeSingle();
     setSavingArea(false);
     const savedArea = data?.county?.trim() || "";
-    if (error || readError || !savedArea) {
+    if (first.error || second?.error || readError || !savedArea) {
       setAreaMessage("We couldn't save your area. Check your connection and try again.");
       return;
     }
