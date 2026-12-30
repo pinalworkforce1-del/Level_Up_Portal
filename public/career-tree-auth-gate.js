@@ -65,7 +65,26 @@
         }
       });
 
-      if (response.ok) return authorize(active, 'verified-online');
+      if (response.ok) {
+        const profileUrl = new URL(`${SUPABASE_URL}/rest/v1/profiles`);
+        profileUrl.searchParams.set('select', 'county');
+        profileUrl.searchParams.set('user_id', `eq.${active.user.id}`);
+        const profile = await fetch(profileUrl.href, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${active.access_token}` }
+        });
+        if (profile.ok) {
+          const rows = await profile.json();
+          if (!rows[0]?.county?.trim()) {
+            redirectToLogin('area-required');
+            return null;
+          }
+        } else if (profile.status === 401 || profile.status === 403) {
+          redirectToLogin('session-expired');
+          return null;
+        }
+        // Preserve existing offline/service fallback when a profile lookup fails.
+        return authorize(active, 'verified-online');
+      }
       if (response.status === 401 || response.status === 403) {
         redirectToLogin('session-expired');
         return null;
@@ -84,3 +103,4 @@
   const ready = verify();
   window.LevelUpCareerTreeAuth = { ready, session };
 })();
+
