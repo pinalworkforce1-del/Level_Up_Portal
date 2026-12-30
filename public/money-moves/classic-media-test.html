@@ -139,17 +139,19 @@ async function verifyMedia(){
 
 function currentMediaId(){return 'MM_'+String(st.scene+1).padStart(2,'0')}
 function hero(l){return '<section class="hero"><div class="hero-copy"><div class="eyebrow">Money Moves · '+esc(l.group)+'</div><h1 id="heading" tabindex="-1">'+esc(l.title)+'</h1><p>'+esc(l.intro)+'</p><div class="hero-meta">Section '+(st.scene+1)+' of 16</div></div><div class="hero-media"><img id="heroImage" class="hero-image" alt="'+esc(l.alt)+'" width="724" height="543" hidden><div id="heroStatus" class="image-placeholder" role="status">Loading private illustration…</div></div></section>'}
-function nova(l){return '<section class="panel learn"><div class="nova"><span class="nova-initial" aria-hidden="true">N</span><div><div class="eyebrow">Learn with Nova</div><h2>Before you practice</h2></div></div><div class="nova-video"><video id="novaVideo" controls playsinline preload="metadata" crossorigin="anonymous" aria-label="Nova explains '+esc(l.title)+'" hidden></video><p class="media-msg" id="mediaMessage" role="status">Loading private lesson media…</p><button type="button" id="mediaRetry" hidden class="secondary">Retry media</button></div><details class="nova-transcript" id="novaTranscript" open><summary>Read the narration</summary><p>'+esc(l.script)+'</p></details></section>'}
+function nova(l){return '<section class="panel learn"><div class="nova"><span class="nova-initial" aria-hidden="true">N</span><div><div class="eyebrow">Learn with Nova</div><h2>Before you practice</h2></div></div><div class="nova-video"><video id="novaVideo" controls playsinline preload="auto" crossorigin="anonymous" aria-label="Nova explains '+esc(l.title)+'" hidden></video><p class="media-msg" id="mediaMessage" role="status">Loading private lesson media…</p><p class="media-msg" id="novaPlaybackHint" role="status" hidden></p><button type="button" id="mediaRetry" hidden class="secondary">Retry media</button></div><details class="nova-transcript" id="novaTranscript" open><summary>Read the narration</summary><p>'+esc(l.script)+'</p></details></section>'}
 function clearCurrentMedia(){
  const v=by('novaVideo'),img=by('heroImage');
- if(v){v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.querySelectorAll('track').forEach(t=>t.remove());v.removeAttribute('data-media-id');v.hidden=true;v.load()}
+ if(v){v.onloadedmetadata=null;v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.querySelectorAll('track').forEach(t=>t.remove());v.removeAttribute('data-media-id');v.hidden=true;v.load()}
+ if(by('novaPlaybackHint'))by('novaPlaybackHint').hidden=true;
  if(img){img.hidden=true;img.removeAttribute('src')}
  if(by('heroStatus')){by('heroStatus').hidden=false;by('heroStatus').textContent='Loading private illustration…'}
 }
 function setupNova(l){
  const video=by('novaVideo'),img=by('heroImage'),msg=by('mediaMessage'),retry=by('mediaRetry'),transcript=by('novaTranscript'),heroStatus=by('heroStatus');
  video.addEventListener('loadedmetadata',()=>{if(video!==by('novaVideo'))return;video.hidden=false;msg.hidden=true;retry.hidden=true;transcript.open=false});
- video.addEventListener('error',()=>{if(video!==by('novaVideo')||!video.hasAttribute('src'))return;video.hidden=true;msg.hidden=false;msg.textContent='Video unavailable. Retry or read the narration.';retry.hidden=false;transcript.open=true});
+ video.addEventListener('play',()=>{if(video===by('novaVideo'))by('novaPlaybackHint').hidden=true});
+ video.addEventListener('error',()=>{if(video!==by('novaVideo')||!video.hasAttribute('src'))return;video.hidden=true;by('novaPlaybackHint').hidden=true;msg.hidden=false;msg.textContent='Video unavailable. Retry or read the narration.';retry.hidden=false;transcript.open=true});
  img.addEventListener('load',()=>{if(img===by('heroImage')){img.hidden=false;heroStatus.hidden=true}});
  img.addEventListener('error',()=>{if(img===by('heroImage')&&img.hasAttribute('src')){img.hidden=true;heroStatus.hidden=false;heroStatus.textContent='Illustration unavailable. Retry media.';retry.hidden=false}});
  retry.addEventListener('click',()=>loadCurrentMedia(true));
@@ -167,12 +169,19 @@ async function loadCurrentMedia(force=false){
   login.hidden=true;
   if(img.getAttribute('src')!==item.images.hero){img.src=item.images.hero}
   if(v.dataset.mediaId!==item.id||force){
-   const time=v.currentTime||0,paused=v.paused;v.dataset.mediaId=item.id;
+   const fresh=v.dataset.mediaId!==item.id,time=fresh?0:v.currentTime||0,shouldPlay=fresh||!v.paused;
+   const hint=by('novaPlaybackHint');hint.hidden=true;v.dataset.mediaId=item.id;
    v.querySelectorAll('track').forEach(t=>t.remove());
    const track=document.createElement('track');track.kind='captions';track.label='English';track.srclang='en';track.default=true;track.src=item.captions;
    track.addEventListener('error',()=>{if(v===by('novaVideo')){msg.hidden=false;msg.textContent='Video available, but English captions did not load. Retry or read the narration.';retry.hidden=false;}});
    v.poster=item.images.hero;v.append(track);
-   if(time>0)v.addEventListener('loadedmetadata',()=>{v.currentTime=Math.min(time,v.duration||time);if(!paused)v.play().catch(()=>{})},{once:true});
+   v.onloadedmetadata=()=>{
+    v.onloadedmetadata=null;
+    const current=()=>v===by('novaVideo')&&v.dataset.mediaId===item.id&&v.getAttribute('src')===item.video;
+    if(!current())return;
+    if(time>0&&Number.isFinite(v.duration))v.currentTime=Math.min(time,Math.max(0,v.duration-0.05));
+    if(shouldPlay)v.play().catch(e=>{if(current()&&e.name==='NotAllowedError'){hint.textContent='Press Play to hear Nova.';hint.hidden=false}});
+   };
    v.src=item.video;
   }
   if(!by('verify-media').disabled&&/^Sign in|^Check all/.test(status.textContent))status.textContent='Signed in · ready to verify all 48 media files.';
@@ -187,7 +196,7 @@ async function loadCurrentMedia(force=false){
 window.addEventListener('storage',e=>{if(e.key===MEDIA_AUTH_KEY){clearCurrentMedia();mediaCache.clear();mediaPending.clear();loadCurrentMedia(true)}});
 window.addEventListener('focus',()=>{const token=readMediaSession()?.access_token,item=mediaCache.get(currentMediaId());if(token!==mediaIdentity||!item||item.expiresAt<Date.now()+60000)loadCurrentMedia(true)});
 function footer(l){if(l.id==='calculator'&&st.finished&&!editingCalc)return '<footer class="footer"><span class="gate ok">✓ Money Moves review complete</span><div>'+button('← Previous','prev')+button('View summary','summary','','primary')+'</div></footer>';return '<footer class="footer"><span class="gate '+(ready()?'ok':'')+'">'+(l.id==='welcome'?'Ready to begin?':l.gate==='optional'?(done(l.id)?'✓ Extra practice completed.':'Optional activity · you can continue when ready.'):ready()?'✓ Ready to continue.':'Complete the required activity to continue.')+'</span><div>'+button('← Previous','prev','', 'secondary',st.scene===0)+(st.scene<15?button(st.scene===0?'Start Money Moves':'Continue →','next','','primary',!ready()):'')+'</div></footer>'}
-function render(toTop=false){const l=LESSONS[st.scene],y=window.scrollY,focus=document.activeElement?.dataset?.act;nav();by('main').innerHTML=hero(l)+nova(l)+'<div id="lessonBody">'+body(l)+footer(l)+'</div>';setupNova(l);updateScore();if(toTop){window.scrollTo(0,0);by('heading')?.focus({preventScroll:true})}else window.scrollTo(0,y)}
+function render(toTop=false){const l=LESSONS[st.scene],y=window.scrollY,focus=document.activeElement?.dataset?.act;by('novaVideo')?.pause();nav();by('main').innerHTML=hero(l)+nova(l)+'<div id="lessonBody">'+body(l)+footer(l)+'</div>';setupNova(l);updateScore();if(toTop){window.scrollTo(0,0);by('heading')?.focus({preventScroll:true})}else window.scrollTo(0,y)}
 function refresh(){const y=window.scrollY,l=LESSONS[st.scene],a=document.activeElement;const key=a?.dataset?.act?[a.dataset.act,a.dataset.val]:null;by('lessonBody').innerHTML=body(l)+footer(l);nav();updateScore();window.scrollTo(0,y);if(key&&!by('dialog').open){const target=Array.from(document.querySelectorAll('button[data-act]')).find(b=>b.dataset.act===key[0]&&b.dataset.val===key[1]&&!b.disabled);target?.focus({preventScroll:true})}}
 function go(i){if(i<0||i>st.furthest||i>15)return;st.scene=i;navOpen=false;editingCalc=false;initDraft();save();render(true)}
 function next(){if(st.scene>=15||!ready())return;if(!st.reviewed.includes(st.scene))st.reviewed.push(st.scene);if(st.scene===0)mark('enter');st.furthest=Math.max(st.furthest,st.scene+1);go(st.scene+1)}
