@@ -98,3 +98,4 @@ body:has(.lu-plaza[open]) { overflow: hidden; }
 .lu-arcade-game { width: 100%; height: min(80vh, 1000px); min-height: 560px; border: 1px solid #a971ff88; border-radius: 16px; background: #0b0919; }
 @media (max-width: 640px) { .lu-arcade-machine span { font-size: 8px; padding: 2px; } .lu-arcade-game { height: 75vh; min-height: 480px; } }
 .lu-arcade-options .lu-plaza-play { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; border: 0; border-radius: 10px; padding: 12px 24px; background: #a5f0ff; color: #071a2a; text-decoration: none; }
+.lu-plaza-panel button.lu-plaza-play { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
