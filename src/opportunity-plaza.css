@@ -81,3 +81,20 @@ body:has(.lu-plaza[open]) { overflow: hidden; }
   .city-utility-row .city-utility-controls { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
   .city-utility-row .city-utility-controls .lu-plaza-launch { width: auto; font-size: .7rem; }
 }
+
+/* The arcade artwork is also a map: labels stay aligned to the cabinets. */
+.lu-arcade-interior { margin: 1.5rem 0; }
+.lu-arcade-scene { position: relative; overflow: hidden; border: 1px solid #ba7aff88; border-radius: 16px; background: #101127; }
+.lu-arcade-scene > img { display: block; width: 100%; height: auto; }
+.lu-arcade-machine { position: absolute; top: 34%; width: 10%; height: 43%; transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; text-decoration: none; border: 2px solid transparent; border-radius: 8px; background: transparent; padding: 0 2px 5px; color: white; cursor: pointer; }
+.lu-arcade-machine span { border: 1px solid #90fff5a8; border-radius: 6px; background: #080b1fea; color: white; padding: 4px 6px; font-size: clamp(9px, 1.2vw, 13px); font-weight: 800; line-height: 1.15; text-align: center; }
+.lu-arcade-machine:hover, .lu-arcade-machine:focus-visible { border-color: #80fff3; box-shadow: 0 0 18px #5fffe4; outline: none; }
+.lu-arcade-skill { left: 24%; }
+.lu-arcade-resume { left: 35.5%; }
+.lu-arcade-soon { pointer-events: none; cursor: default; }
+.lu-arcade-soon span { border-color: #ffffff60; color: #dad4e7; }
+.lu-arcade-options { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.lu-arcade-options button { cursor: pointer; font: inherit; font-weight: 800; }
+.lu-arcade-game { width: 100%; height: min(80vh, 1000px); min-height: 560px; border: 1px solid #a971ff88; border-radius: 16px; background: #0b0919; }
+@media (max-width: 640px) { .lu-arcade-machine span { font-size: 8px; padding: 2px; } .lu-arcade-game { height: 75vh; min-height: 480px; } }
+.lu-arcade-options .lu-plaza-play { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; border: 0; border-radius: 10px; padding: 12px 24px; background: #a5f0ff; color: #071a2a; text-decoration: none; }

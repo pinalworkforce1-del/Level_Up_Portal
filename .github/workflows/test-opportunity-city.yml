@@ -42,7 +42,8 @@ jobs:
           grep -q 'confidence-checkpoint' src/App.tsx
           grep -q 'shadow-passage' src/App.tsx
           grep -q 'Exploring this card does not write to Supabase' src/App.tsx
-          grep -q 'plaza: { left: "70%", top: "59%" }' src/App.tsx
+          grep -Fq 'const PLAZA_ENTRANCE = ' src/App.tsx
+          grep -Fq 'className="journey-marker plaza-destination"' src/App.tsx
 
       - name: Expand Money Moves source packages
         run: |
