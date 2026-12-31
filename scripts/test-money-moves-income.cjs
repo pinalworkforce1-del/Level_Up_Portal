@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const dir=fs.existsSync(path.join(__dirname,'money-moves-income-v1.js'))?__dirname:path.join(__dirname,'../public/money-moves');
-require(path.join(dir,'money-moves-income-v1.js'));
+vm.runInThisContext(fs.readFileSync(path.join(dir,'money-moves-income-v1.js'),'utf8'));
 const I=globalThis.MoneyMovesIncome;
 const KEY='levelup-money-moves-classic-hosted-review-v1';
 const fixture={sourceStatus:'loaded',datarun:'2026.4',catalog:{},geographies:{}};

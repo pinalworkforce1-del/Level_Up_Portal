@@ -1,7 +1,9 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
-const P=require('../public/money-moves/mm-shared-progress-v1.js');
-const I=globalThis.MoneyMovesIncome;
+const fs=require('node:fs'),vm=require('node:vm');
+const sandbox=vm.createContext({});sandbox.window=sandbox;
+for(const f of ['money-moves-income-v1.js','mm-shared-progress-v1.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/money-moves',f),'utf8'),sandbox);
+const P=sandbox.MoneyMovesProgress,I=sandbox.MoneyMovesIncome;
 const snapshot={version:1,scene:0,furthest:0,reviewed:[],done:[],xp:0};
 const legacy=P.normalize({scene:7,xp:250,done:['enter','start','pick:Food Service','pick:Gamer','boss','credit'],startingPoint:'Gamer'});
 assert.equal(legacy.xp,250);assert.equal(legacy.scene,7);assert.equal(legacy.furthest,7);assert(legacy.done.includes('start'));
