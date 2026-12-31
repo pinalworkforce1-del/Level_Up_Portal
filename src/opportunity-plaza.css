@@ -99,3 +99,19 @@ body:has(.lu-plaza[open]) { overflow: hidden; }
 @media (max-width: 640px) { .lu-arcade-machine span { font-size: 8px; padding: 2px; } .lu-arcade-game { height: 75vh; min-height: 480px; } }
 .lu-arcade-options .lu-plaza-play { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; border: 0; border-radius: 10px; padding: 12px 24px; background: #a5f0ff; color: #071a2a; text-decoration: none; }
 .lu-plaza-panel button.lu-plaza-play { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
+
+/* Immersive-only atmosphere; artwork hotspots remain in their original places. */
+.lu-arcade-ambience { margin: 0 0 .85rem; padding: .6rem .85rem; border: 1px solid #87efe5aa; border-radius: 10px; background: #101c31; color: #e7fffb; font: inherit; font-weight: 700; cursor: pointer; }
+.lu-arcade-ambience:focus-visible { outline: 3px solid #ffe477; outline-offset: 3px; }
+.lu-arcade-scene > img.lu-arcade-nova { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; clip-path: polygon(84% 30%, 100% 30%, 100% 92%, 84% 92%); transform-origin: 92% 68%; animation: arcade-nova-breathe 5s ease-in-out infinite; }
+.lu-arcade-sparkles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.lu-arcade-sparkles i { position: absolute; width: clamp(3px, .5vw, 7px); aspect-ratio: 1; border-radius: 50%; background: #fff5c9; box-shadow: 0 0 6px 2px #ffe66e, 0 0 16px 4px #f552ff; animation: arcade-twinkle 3.8s ease-in-out infinite; }
+.lu-arcade-sparkles i:nth-child(1) { left: 31%; top: 13%; animation-delay: -.7s; }
+.lu-arcade-sparkles i:nth-child(2) { left: 66%; top: 17%; animation-delay: -2.1s; }
+.lu-arcade-sparkles i:nth-child(3) { left: 19%; top: 27%; animation-delay: -3s; }
+.lu-arcade-sparkles i:nth-child(4) { left: 48%; top: 31%; animation-delay: -1.4s; }
+.lu-arcade-sparkles i:nth-child(5) { left: 74%; top: 28%; animation-delay: -.1s; }
+.lu-arcade-sparkles i:nth-child(6) { left: 82%; top: 66%; animation-delay: -2.6s; }
+@keyframes arcade-nova-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes arcade-twinkle { 0%, 100% { opacity: .18; transform: scale(.55); } 50% { opacity: .9; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .lu-arcade-scene > img.lu-arcade-nova, .lu-arcade-sparkles i { animation: none; } .lu-arcade-sparkles i { opacity: .3; } }
