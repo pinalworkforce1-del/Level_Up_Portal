@@ -136,7 +136,7 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
           <img src={import.meta.env.BASE_URL + (alternateWorld ? "arcade/classic.webp" : "arcade/immersive.webp")} alt="Nova welcomes you to an arcade with seven game machines." />
           {!alternateWorld && <>
             <img className="lu-arcade-nova" src={import.meta.env.BASE_URL + "arcade/immersive.webp"} alt="" aria-hidden="true" />
-            <div className="lu-arcade-sparkles" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+            <div className="lu-arcade-sparkles" aria-hidden="true"><i /><i /><i /><i /><i /><i /><span /><span /><span /><span /><span /><span /><span /><span /></div>
           </>}
           <button type="button" className="lu-arcade-machine lu-arcade-skill" onClick={() => setScreen("skill")} aria-label="Play Skill Swipe"><span>Skill Swipe</span></button>
           <button type="button" className="lu-arcade-machine lu-arcade-resume" onClick={() => setScreen("renegade")} aria-label="Play Resume Renegade"><span>Resume Renegade</span></button>
