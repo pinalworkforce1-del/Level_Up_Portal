@@ -6,8 +6,13 @@
   <meta name="theme-color" content="#070711" />
   <title>Level Up — Shadow Passage</title>
   <link rel="stylesheet" href="styles-gold-v1.css" />
+  <link rel="stylesheet" href="sp-mode-v1.css" />
 </head>
 <body>
+  <div id="sp-modebar" hidden><div class="sp-mode-actions" role="group" aria-label="Learning presentation"><button id="sp-mode-immersive" type="button" aria-pressed="true">Immersive</button><button id="sp-mode-classic" type="button" aria-pressed="false">Classic</button><button id="sp-mode-city" type="button">← Opportunity City</button></div><span id="sp-view-status" role="status">Connecting…</span></div>
+  <div id="sp-loadgate"><h1>Shadow Passage</h1><p id="sp-load-message" role="status">Loading shared learning progress…</p><a href="../">Return to Level Up</a><a href="./">Retry</a></div>
+  <div id="sp-frame-host" hidden></div>
+  <div id="sp-native" hidden>
   <header class="topbar">
     <div class="brand" aria-label="Level Up Shadow Passage">
       <div class="brand-mark">LU</div>
@@ -60,10 +65,14 @@
     </div>
   </dialog>
 
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-sync.js"></script>
-  <script src="app-gold-v1.js"></script>
+  <script src="../offline-progress.js"></script>
+  <script src="sp-shared-progress-v1.js"></script>
+  <script src="sp-cloud-sync-v2.js"></script>
+  <script src="sp-classic-host-v1.js"></script>
+  <script src="sp-native-app-v2.js"></script>
   <script defer src="../offline-client.js"></script>
-  <script defer src="../offline-progress.js"></script>
 </body>
 </html>
+

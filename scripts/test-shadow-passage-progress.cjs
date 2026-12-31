@@ -1,0 +1,17 @@
+const assert=require('assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');const moduleBox={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/shadow-passage/sp-shared-progress-v1.js'),'utf8'),{module:moduleBox});const P=moduleBox.exports;
+let a=P.normalize({scene:1,xp:0,explored:['enter','food']});
+assert.equal(a.xp,0);assert(!P.canVisit(a,2));assert.equal(P.normalize({scene:5}).scene,0);
+let b=P.mergeClassic(a,{...a,version:1,explored:['enter','food','gaming'],scene:2});
+assert.equal(b.xp,50);assert.equal(b.scene,2);assert(P.canVisit(b,2));
+let c=P.mergeClassic(b,{...b,version:1,completed:[...b.completed,'phantoms-lesson'],scene:3});
+assert.equal(c.xp,150);assert.equal(P.mergeClassic(c,c).xp,150);
+let d=P.mergeClassic(c,{...c,version:1,explored:[...c.explored,'same-outcome'],completed:[...c.completed,'cycle-lesson'],scene:5});
+assert.equal(d.xp,250);assert.equal(d.scene,5);
+let e=P.mergeClassic(d,{...d,version:1,finished:true,completionDate:'2026-12-31T10:00:00Z'});assert.equal(e.xp,300);assert(e.finished);assert.equal(P.mergeCloud(e,a).xp,300);
+assert.equal(P.mergeCloud(e,a).completionDate,e.completionDate);
+const legacy=P.fromRow({xp:300,is_complete:true,journey_state:{scene:5},completed_at:'2026-12-01T12:00:00Z'});
+assert(legacy.finished);assert.equal(legacy.scene,5);assert.equal(legacy.xp,300);assert.equal(legacy.completionDate,'2026-12-01T12:00:00Z');
+assert.equal(P.fromRow({xp:100,journey_state:{scene:0}}).xp,100);
+assert.equal(P.mergeCloud({explored:['food']},{explored:['gaming']}).xp,50);
+assert.equal(P.normalize({xp:9999,completed:['invalid','cycle-lesson','cycle-lesson']}).xp,300);
+console.log('PASS: legacy hydration, exact native award IDs, milestone gates, duplicate protection, merge, completion timestamp and XP cap.');

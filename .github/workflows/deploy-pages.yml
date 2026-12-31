@@ -189,6 +189,13 @@ jobs:
       - name: Verify cloud helper syntax
         run: |
           node --check dist/shadow-passage/supabase-sync.js
+          node --check dist/shadow-passage/sp-shared-progress-v1.js
+          node --check dist/shadow-passage/sp-cloud-sync-v2.js
+          node --check dist/shadow-passage/sp-classic-host-v1.js
+          node --check dist/shadow-passage/sp-native-app-v2.js
+          node scripts/test-shadow-passage-progress.cjs
+          grep -q "sp-classic-host-v1.js" dist/shadow-passage/index.html
+          test -f dist/shadow-passage/classic-course-v1.html
           node --check dist/money-moves/supabase-sync.js
           node --check dist/money-moves/money-moves-gold-v1.js
           node --check dist/money-moves/app.js
@@ -224,3 +231,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+

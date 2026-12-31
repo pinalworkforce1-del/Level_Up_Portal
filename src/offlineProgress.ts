@@ -40,6 +40,22 @@ function moneyMovesState(row?: CloudProgressRow | null) {
     completedAt: row.journey_state?.completedAt || row.completed_at || null };
 }
 
+// Shadow Passage shares one activity ledger across Classic and Immersive.
+type ShadowPassageAdapter = { fromRow: (row?: CloudProgressRow | null) => Record<string, unknown> | null; mergeCloud: (a: unknown, b: unknown, preferLocalCursor?: boolean) => Record<string, unknown> };
+let shadowPassageAdapterPromise: Promise<ShadowPassageAdapter> | null = null;
+async function shadowPassageAdapter(): Promise<ShadowPassageAdapter> {
+  if (!shadowPassageAdapterPromise) {
+    const path = import.meta.env.BASE_URL + "shadow-passage/sp-shared-progress-v1.js";
+    shadowPassageAdapterPromise = (async () => {
+      await import(/* @vite-ignore */ path);
+      const adapter = (window as Window & { ShadowPassageProgress?: ShadowPassageAdapter }).ShadowPassageProgress;
+      if (!adapter) throw new Error("Shadow Passage reconciliation unavailable");
+      return adapter;
+    })().catch(error => { shadowPassageAdapterPromise = null; throw error; });
+  }
+  return shadowPassageAdapterPromise;
+}
+
 const BASE_KEY = "level-up-offline-progress-v2";
 const keyFor = (userId: string) => `${BASE_KEY}:${userId}`;
 
@@ -73,7 +89,7 @@ export function mergeOfflineProgress(rows: CloudProgressRow[] | null | undefined
   for (const entry of Object.values(local)) {
     if (!entry?.module_id || protectedCareerTree.has(entry.module_id)) continue;
     const cloud = remote.get(entry.module_id);
-    if (entry.module_id === "money-moves" && cloud) {
+    if ((entry.module_id === "money-moves" || entry.module_id === "shadow-passage") && cloud) {
       const chosen = newerOrFurther(entry, cloud) ? entry : cloud;
       remote.set(entry.module_id, { ...chosen, xp: Math.max(Number(entry.xp || 0), Number(cloud.xp || 0)), is_complete: Boolean(entry.is_complete || cloud.is_complete), completed_at: entry.completed_at || cloud.completed_at || null });
       continue;
@@ -134,6 +150,31 @@ export async function flushOfflineProgress(supabase: any, userId: string) {
       } catch (_) { /* Leave the scoped pending record intact for the module's next sync. */ }
       continue;
     }
+    if (entry.module_id === "shadow-passage") {
+      try {
+        const adapter = await shadowPassageAdapter();
+        const merged = adapter.mergeCloud(adapter.fromRow(entry), adapter.fromRow(cloud));
+        const completed = Boolean(merged.finished), now = new Date().toISOString();
+        const completedAt = completed ? String(merged.completionDate || entry.completed_at || cloud?.completed_at || now) : null;
+        const journey = { ...merged, completionDate: completedAt, updatedAt: now };
+        const saved = { user_id: userId, module_id: entry.module_id, journey_state: journey,
+          xp: Number(merged.xp || 0), is_complete: completed, updated_at: now, completed_at: completedAt };
+        // Recheck the active account before posting any previously queued local answers.
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (sessionData?.session?.user?.id !== userId) continue;
+        const { error } = await supabase.from("module_progress").upsert(saved, { onConflict: "user_id,module_id" });
+        if (error) continue;
+        // Do not settle an offline entry that changed in another tab during the request.
+        const latest = readLocal(userId)[entry.module_id];
+        if (latest?.updated_at === entry.updated_at) {
+          localMap[entry.module_id] = { ...entry, ...saved, pending: false, last_synced_at: now };
+          changed = true;
+        } else if (latest) {
+          localMap[entry.module_id] = latest;
+        }
+      } catch (_) { /* Keep pending work for the next authenticated sync. */ }
+      continue;
+    }
     if (newerOrFurther(entry, cloud)) {
       const { error } = await supabase.from("module_progress").upsert({
         user_id: userId,
@@ -164,3 +205,4 @@ export async function flushOfflineProgress(supabase: any, userId: string) {
 
   return (data || []) as CloudProgressRow[];
 }
+
