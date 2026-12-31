@@ -30,7 +30,9 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
   const back = useRef<HTMLButtonElement>(null);
   const labEntry = useRef<HTMLButtonElement>(null);
   const skillFrame = useRef<HTMLIFrameElement>(null);
+  const ambientAudio = useRef<HTMLAudioElement>(null);
   const [screen, setScreen] = useState<"map" | "arcade" | "renegade" | "skill" | "lab">(initialScreen);
+  const [ambientOn, setAmbientOn] = useState(() => { try { return localStorage.getItem("levelup-arcade-ambience") !== "off"; } catch { return true; } });
   const inDestination = screen !== "map";
   const arcade = screen === "arcade" || screen === "renegade" || screen === "skill";
   const playingRenegade = screen === "renegade";
@@ -48,6 +50,27 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
     return () => { if (el?.open) el.close(); previous?.focus(); };
   }, []);
   useEffect(() => { if (screen !== "map") back.current?.focus(); }, [screen]);
+  useEffect(() => {
+    const audio = ambientAudio.current;
+    if (!audio || screen !== "arcade" || alternateWorld || !ambientOn) return;
+    let active = true;
+    audio.volume = 0.28;
+    audio.play().catch(() => { if (active) setAmbientOn(false); });
+    return () => { active = false; audio.pause(); audio.currentTime = 0; };
+  }, [screen, alternateWorld, ambientOn]);
+  function toggleAmbience() {
+    const audio = ambientAudio.current;
+    if (ambientOn) {
+      setAmbientOn(false);
+      try { localStorage.setItem("levelup-arcade-ambience", "off"); } catch { /* Settings remain available for this visit. */ }
+    } else if (audio) {
+      audio.volume = 0.28;
+      audio.play().then(() => {
+        setAmbientOn(true);
+        try { localStorage.setItem("levelup-arcade-ambience", "on"); } catch { /* Settings remain available for this visit. */ }
+      }).catch(() => setAmbientOn(false));
+    }
+  }
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.origin === window.location.origin && event.source === skillFrame.current?.contentWindow && event.data?.type === "levelup-arcade-return") setScreen("arcade");
@@ -105,8 +128,16 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
       </section> : playingGame ? <iframe ref={playingSkill ? skillFrame : undefined} className="lu-arcade-game" title={playingSkill ? "Skill Swipe" : "Resume Renegade"} src={playingSkill ? GAME_URL : import.meta.env.BASE_URL + "arcade/resume-renegade.html"} /> : <>
       <section className="lu-arcade-interior" aria-label="Arcade machines">
         <p>Choose a machine to play. More games are coming soon.</p>
-        <div className="lu-arcade-scene">
+        {!alternateWorld && <>
+          <audio ref={ambientAudio} src={import.meta.env.BASE_URL + "arcade/immersive-ambience.mp3"} loop preload="none" />
+          <button type="button" className="lu-arcade-ambience" aria-pressed={ambientOn} onClick={toggleAmbience}>{ambientOn ? "🔊 Arcade sounds on" : "🔇 Arcade sounds off"}</button>
+        </>}
+        <div className={`lu-arcade-scene${alternateWorld ? "" : " lu-arcade-immersive"}`}>
           <img src={import.meta.env.BASE_URL + (alternateWorld ? "arcade/classic.webp" : "arcade/immersive.webp")} alt="Nova welcomes you to an arcade with seven game machines." />
+          {!alternateWorld && <>
+            <img className="lu-arcade-nova" src={import.meta.env.BASE_URL + "arcade/immersive.webp"} alt="" aria-hidden="true" />
+            <div className="lu-arcade-sparkles" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+          </>}
           <button type="button" className="lu-arcade-machine lu-arcade-skill" onClick={() => setScreen("skill")} aria-label="Play Skill Swipe"><span>Skill Swipe</span></button>
           <button type="button" className="lu-arcade-machine lu-arcade-resume" onClick={() => setScreen("renegade")} aria-label="Play Resume Renegade"><span>Resume Renegade</span></button>
           {[12, 47, 58, 69, 80].map((x, i) => <div className="lu-arcade-machine lu-arcade-soon" style={{ left: `${x}%` }} key={x} aria-label={`Game machine ${i + 3}: coming soon`}><span>Coming soon</span></div>)}
