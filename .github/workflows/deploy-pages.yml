@@ -39,62 +39,23 @@ jobs:
       - name: Expand Money Moves source packages
         run: |
           if [ -f public/money-moves/money-moves-source-a.zip ]; then
-            unzip -o public/money-moves/money-moves-source-a.zip -d public/money-moves
+            unzip -o public/money-moves/money-moves-source-a.zip 'assets/*' -d public/money-moves
           fi
           if [ -f public/money-moves/money-moves-source-b.zip ]; then
-            unzip -o public/money-moves/money-moves-source-b.zip -d public/money-moves
+            unzip -o public/money-moves/money-moves-source-b.zip 'assets/*' -d public/money-moves
           fi
           rm -f public/money-moves/money-moves-source-a.zip public/money-moves/money-moves-source-b.zip
 
-      - name: Inject Money Moves offline runtime
+      - name: Verify maintained Money Moves shared runtime
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p=Path('public/money-moves/index.html')
-          if p.exists():
-              s=p.read_text()
-              if 'money-moves-gold-v1.css' not in s:
-                  s=s.replace('</head>', '<link rel="stylesheet" href="money-moves-gold-v1.css"></head>')
-              if '../offline-progress.js' not in s:
-                  s=s.replace('</body>', '<script defer src="../offline-client.js"></script><script defer src="../offline-progress.js"></script></body>')
-              if 'money-moves-gold-v1.js' not in s:
-                  s=s.replace('</body>', '<script src="money-moves-gold-v1.js"></script></body>')
-              p.write_text(s)
-
-          app=Path('public/money-moves/app.js')
-          if app.exists():
-              s=app.read_text()
-              old="function localSave(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(snapshot()))}catch{}}"
-              new="function localSave(){try{const snap=snapshot();localStorage.setItem(LOCAL_KEY,JSON.stringify(snap));window.LevelUpOfflineProgress?.save('money-moves',snap,{xp:snap.xp,isComplete:snap.finished,completedAt:snap.finished?new Date().toISOString():null})}catch{}}"
-              if old not in s:
-                  raise SystemExit('Money Moves localSave signature changed; offline queue patch not applied')
-              s=s.replace(old,new,1)
-
-              old_finish="""$('#finishModule').onclick=()=>{const custom=$('#ownMove').value.trim();const move=custom||selected;if(!move){$('#calcOut').insertAdjacentHTML('beforeend','<div class="result warn">Choose or write one money move for this week.</div>');return}state.moneyMove=move;state.finished=true;award('calculator',125);persist(true);showCompletionSummary()}}"""
-              new_finish="""$('#finishModule').onclick=()=>{const finishBtn=$('#finishModule');if(finishBtn?.disabled)return;const custom=$('#ownMove').value.trim();const move=custom||selected;if(!move){$('#calcOut').insertAdjacentHTML('beforeend','<div class="result warn">Choose or write one money move for this week.</div>');return}finishBtn.disabled=true;finishBtn.textContent='Completing Money Moves…';state.moneyMove=move;state.finished=true;if(!state.done.has('calculator')){state.done.add('calculator');state.xp+=125}localSave();hud();renderHotspots();showCompletionSummary();persist(true)}}"""
-              if old_finish not in s:
-                  raise SystemExit('Money Moves Scene 16 completion signature changed; immediate-completion patch not applied')
-              s=s.replace(old_finish,new_finish,1)
-              app.write_text(s)
-
-          sync=Path('public/money-moves/supabase-sync.js')
-          if sync.exists():
-              text=sync.read_text()
-              if 'LevelUpOfflineProgress?.save(MODULE_ID' not in text:
-                  needle="      const s = await session();\n      if(!s) return { signedIn:false };\n      const now = new Date().toISOString();\n      const finished = Boolean(complete || state?.finished);"
-                  replacement="      const now = new Date().toISOString();\n      const finished = Boolean(complete || state?.finished);\n      window.LevelUpOfflineProgress?.save(MODULE_ID,state||{},{xp:Number(state?.xp||0),isComplete:finished,completedAt:finished?now:null,updatedAt:now});\n      const s = await session();\n      if(!s) return { signedIn:false };"
-                  if needle not in text:
-                      raise SystemExit('Money Moves cloud helper signature changed; offline patch not applied')
-                  text=text.replace(needle,replacement,1)
-              if 'LevelUpOfflineProgress?.markSynced(MODULE_ID)' not in text:
-                  needle="      if(error) throw error;\n      return { signedIn:true };"
-                  replacement="      if(error) throw error;\n      window.LevelUpOfflineProgress?.markSynced(MODULE_ID);\n      return { signedIn:true };"
-                  if needle not in text:
-                      raise SystemExit('Money Moves sync completion signature changed; offline patch not applied')
-                  text=text.replace(needle,replacement,1)
-              sync.write_text(text)
-          PY
+          node --check public/money-moves/app.js
+          node --check public/money-moves/mm-shared-progress-v1.js
+          node --check public/money-moves/mm-native-income-v1.js
+          node --check public/money-moves/mm-classic-host-v1.js
+          node --check public/money-moves/supabase-sync.js
+          node scripts/test-money-moves-income.cjs
+          node scripts/test-money-moves-shared.cjs
+          node scripts/test-money-moves-bridge.cjs
 
       - name: Expand First Day Challenge narration media
         run: |
@@ -233,7 +194,9 @@ jobs:
           node --check dist/money-moves/app.js
           grep -q "money-moves-gold-v1.css" dist/money-moves/index.html
           grep -q "money-moves-gold-v1.js" dist/money-moves/index.html
-          grep -q "Completing Money Moves" dist/money-moves/app.js
+          grep -q "Completing Money Moves" dist/money-moves/mm-native-income-v1.js
+          grep -q "mm-classic-host-v1.js" dist/money-moves/index.html
+          test -f dist/money-moves/classic-course-v1.html
           grep -q "Practice Mock Interview" dist/assets/*.js
 
       - name: Generate offline manifest

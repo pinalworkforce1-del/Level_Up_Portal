@@ -21,7 +21,10 @@ export const catalog = Object.freeze({
     "video": "classic/money-moves-classic/videos/04_financial_freedom.mp4",
     "captions": "classic/money-moves-classic/captions/04_financial_freedom.vtt",
     "image": "classic/money-moves-classic/images/04_financial_freedom.webp",
-    "contextImages": {}
+    "contextImages": {
+      "richLeft": "classic/money-moves-classic/images/04_high_income_worker.webp",
+      "richRight": "classic/money-moves-classic/images/04_retail_manager.webp"
+    }
   },
   "MM_05": {
     "video": "classic/money-moves-classic/videos/05_spending_pressures.mp4",
@@ -39,7 +42,12 @@ export const catalog = Object.freeze({
     "video": "classic/money-moves-classic/videos/07_credit_choices.mp4",
     "captions": "classic/money-moves-classic/captions/07_credit_choices.vtt",
     "image": "classic/money-moves-classic/images/07_credit_choices.webp",
-    "contextImages": {}
+    "contextImages": {
+      "creditCarRepair": "classic/money-moves-classic/images/07_credit_car_repair.webp",
+      "creditNewShoes": "classic/money-moves-classic/images/07_credit_new_shoes.webp",
+      "creditRecurring": "classic/money-moves-classic/images/07_credit_recurring_purchase.webp",
+      "creditMinimum": "classic/money-moves-classic/images/07_credit_minimum_payment.webp"
+    }
   },
   "MM_08": {
     "video": "classic/money-moves-classic/videos/08_minimum_payments.mp4",

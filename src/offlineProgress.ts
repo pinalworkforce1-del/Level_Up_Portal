@@ -14,6 +14,32 @@ type LocalProgressRow = CloudProgressRow & {
 
 // Career Tree rows need module-aware reconciliation, not generic timestamp upserts.
 const protectedCareerTree = new Set(["discover-me", "explore-careers"]);
+
+// Money Moves has a shared activity ledger, so generic last-write-wins
+// cannot reconcile concurrent Classic/Immersive work safely.
+type MoneyMovesAdapter = { mergeCloud: (a: unknown, b: unknown, preferLocalCursor?: boolean) => Record<string, unknown> };
+let moneyMovesAdapterPromise: Promise<MoneyMovesAdapter> | null = null;
+async function moneyMovesAdapter(): Promise<MoneyMovesAdapter> {
+  if (!moneyMovesAdapterPromise) {
+    const root = import.meta.env.BASE_URL + "money-moves/";
+    moneyMovesAdapterPromise = (async () => {
+      await import(/* @vite-ignore */ root + "money-moves-income-v1.js");
+      await import(/* @vite-ignore */ root + "mm-shared-progress-v1.js");
+      const adapter = (window as Window & { MoneyMovesProgress?: MoneyMovesAdapter }).MoneyMovesProgress;
+      if (!adapter) throw new Error("Money Moves reconciliation unavailable");
+      return adapter;
+    })().catch((error) => { moneyMovesAdapterPromise = null; throw error; });
+  }
+  return moneyMovesAdapterPromise;
+}
+function moneyMovesState(row?: CloudProgressRow | null) {
+  if (!row) return null;
+  return { ...(row.journey_state || {}), xp: Math.max(Number(row.journey_state?.xp || 0), Number(row.xp || 0)),
+    finished: Boolean(row.journey_state?.finished || row.is_complete),
+    savedAt: row.journey_state?.savedAt || row.updated_at,
+    completedAt: row.journey_state?.completedAt || row.completed_at || null };
+}
+
 const BASE_KEY = "level-up-offline-progress-v2";
 const keyFor = (userId: string) => `${BASE_KEY}:${userId}`;
 
@@ -47,6 +73,11 @@ export function mergeOfflineProgress(rows: CloudProgressRow[] | null | undefined
   for (const entry of Object.values(local)) {
     if (!entry?.module_id || protectedCareerTree.has(entry.module_id)) continue;
     const cloud = remote.get(entry.module_id);
+    if (entry.module_id === "money-moves" && cloud) {
+      const chosen = newerOrFurther(entry, cloud) ? entry : cloud;
+      remote.set(entry.module_id, { ...chosen, xp: Math.max(Number(entry.xp || 0), Number(cloud.xp || 0)), is_complete: Boolean(entry.is_complete || cloud.is_complete), completed_at: entry.completed_at || cloud.completed_at || null });
+      continue;
+    }
     if (newerOrFurther(entry, cloud)) {
       remote.set(entry.module_id, {
         module_id: entry.module_id,
@@ -86,6 +117,23 @@ export async function flushOfflineProgress(supabase: any, userId: string) {
   let changed = false;
   for (const entry of pending) {
     const cloud = remote.get(entry.module_id);
+    if (entry.module_id === "money-moves") {
+      try {
+        const adapter = await moneyMovesAdapter();
+        const merged: Record<string, unknown> = { ...adapter.mergeCloud(moneyMovesState(entry), moneyMovesState(cloud)), accountId: userId };
+        const completed = Boolean(merged.finished);
+        const now = new Date().toISOString();
+        const completedAt = completed ? String(merged.completedAt || entry.completed_at || cloud?.completed_at || now) : null;
+        const journey = { ...merged, completedAt, savedAt: now };
+        const saved = { user_id: userId, module_id: entry.module_id, journey_state: journey,
+          xp: Number(merged.xp || 0), is_complete: completed, updated_at: now, completed_at: completedAt };
+        const { error } = await supabase.from("module_progress").upsert(saved, { onConflict: "user_id,module_id" });
+        if (error) continue;
+        localMap[entry.module_id] = { ...entry, ...saved, pending: false, last_synced_at: now };
+        changed = true;
+      } catch (_) { /* Leave the scoped pending record intact for the module's next sync. */ }
+      continue;
+    }
     if (newerOrFurther(entry, cloud)) {
       const { error } = await supabase.from("module_progress").upsert({
         user_id: userId,

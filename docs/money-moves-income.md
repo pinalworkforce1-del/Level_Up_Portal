@@ -23,3 +23,11 @@ The current scene 3 video and matching VTT/transcript remain intact until the ne
 ## QA
 
 Run `node scripts/test-money-moves-income.cjs`. The test uses synthetic wage fixtures and mock DOM/storage to verify data fallback, role options, input modes, estimation, legacy points, save/reload semantics, and calculator carry-forward. The deployed Career Tree build separately validates its real employee data.
+
+## Live Classic + Immersive integration
+
+The live entry is `public/money-moves/index.html`; `mm-classic-host-v1.js` uses the existing City style preference and same-origin, nonce-checked messages to mount `classic-course-v1.html`. The independent review remains untouched. Only the live host writes the `money-moves` module row. It uses the existing authenticated account, merges activity IDs without duplicating points, preserves existing historical totals and completion time, and writes an account-scoped local cache and offline mirror. Unowned legacy local data and independent preview data are not imported into participant accounts. Older cloud progress is normalized in place, with prior `pick:*` points retained. Classic completion calls the existing native summary/certificate PDF functions only once the shared state is complete.
+
+The Immersive scene 3 activity and scene 16 calculator now use the same wage/savings calculation and saved scenario as Classic; original Immersive scene art and audio remain pending the separate visual/narration refresh.
+
+Deployment expands only the assets from the older source packages; maintained HTML/JS remain tracked. Tests: `node scripts/test-money-moves-shared.cjs` and `node scripts/test-money-moves-bridge.cjs`, alongside the existing income tests. The bridge test executes the host and Classic runtime in a mocked DOM and checks actual PDF bytes and shared completion.
