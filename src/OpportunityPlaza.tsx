@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, Compass, FlaskConical, Gamepad2, MapPin, Trophy, Wallet, X } from "lucide-react";
 import "./opportunity-plaza.css";
+import { workshopCatalog, assignmentStatus, dateLabel, visitedCount, type WorkshopAssignment, type WorkshopScreen } from "./workshopAssignments";
 
 const GAME_URL = import.meta.env.BASE_URL + "arcade/skill-swipe.html";
 const BASE = import.meta.env.BASE_URL + "opportunity-plaza/";
@@ -11,7 +12,7 @@ const WORKSHOPS = [
   { id: "interview101", title: "Interview 101", description: "Prepare for interviews, practice STAR answers and work through six recorded questions.", href: "interviews-101.html", image: "assets/interview101/hero.png" },
   { id: "softskills101", title: "Soft Skills 101", description: "Explore 15 workplace skills, match real behaviors and create a personal growth plan.", href: "soft-skills-101.html", image: "soft-skills-hero.webp" },
 ] as const;
-type WorkshopScreen = typeof WORKSHOPS[number]["id"];
+
 const CAREER_ACTIVITIES = [
   { title: "Discover Me", description: "Explore your interests with the O*NET Mini Interest Profiler.", href: "discover-me/", Icon: Compass },
   { title: "Explore Careers", description: "Compare occupations, work preferences, preparation and local labor-market information.", href: "explore-careers/", Icon: MapPin },
@@ -29,8 +30,9 @@ const RANKINGS = {
   all: [["JordanStar", 12850], ["MayaQuest", 11940], ["TaylorPlays", 10420], ["AlexMoves", 9850], ["SkillScout", 8720]],
 } as const;
 
-export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClose }: {
-  alternateWorld: boolean; initialScreen?: "map" | "lab" | "arcade" | "resource"; onClose: () => void;
+export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClose, assignments = [], saveAssignment }: {
+  alternateWorld: boolean; initialScreen?: "map" | "lab" | "arcade" | "resource" | WorkshopScreen; onClose: () => void;
+  assignments?: WorkshopAssignment[]; saveAssignment?: (id:string,mask:number,complete:boolean)=>Promise<WorkshopAssignment>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const arcadeEntry = useRef<HTMLButtonElement>(null);
@@ -54,6 +56,37 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
   const lab = screen === "lab";
   const resource = screen === "resource";
   const workshop = WORKSHOPS.find(item => item.id === screen);
+  const selectedAssignment = assignments.find(a => workshopCatalog[a.workshop].screen === workshop?.id);
+  const assignmentRef = useRef(selectedAssignment); assignmentRef.current=selectedAssignment;
+  const saveRef = useRef(saveAssignment); saveRef.current=saveAssignment;
+  useEffect(()=>{
+    if(!workshop)return;
+    let active=true;
+    const send=(target:Window,data:unknown)=>{if(active&&workshopFrame.current?.contentWindow===target)target.postMessage(data,window.location.origin)};
+    const onProgress=(event:MessageEvent)=>{
+      const frame=workshopFrame.current?.contentWindow;
+      if(!frame||event.origin!==window.location.origin||event.source!==frame)return;
+      const a=assignmentRef.current,d=event.data;
+      if(d?.type==="levelup-vcc-ready"){
+        if(a)send(frame,{type:"levelup-vcc-init",assignmentId:a.id,mask:a.section_mask,completed:!!a.completed_at});
+        return;
+      }
+      if(d?.type!=="levelup-vcc-progress")return;
+      if(!a||d.assignmentId!==a.id){send(frame,{type:"levelup-vcc-unavailable"});return}
+      const max=(1<<workshopCatalog[a.workshop].total)-1;
+      if(!Number.isInteger(d.mask)||d.mask<0||d.mask>max||typeof d.complete!=="boolean"||!saveRef.current)return;
+      void saveRef.current(a.id,d.mask,d.complete).then(saved=>{
+        send(frame,{type:"levelup-vcc-saved",assignmentId:a.id,mask:saved.section_mask,completed:!!saved.completed_at,completeRequest:d.complete});
+      }).catch(error=>send(frame,{type:"levelup-vcc-error",assignmentId:a.id,message:error instanceof Error?error.message:"Could not save. Retry when connected.",completeRequest:d.complete}));
+    };
+    window.addEventListener("message",onProgress);
+    return ()=>{active=false;window.removeEventListener("message",onProgress)};
+  },[workshop?.id]);
+  useEffect(()=>{
+    if(workshop&&workshopFrame.current?.contentWindow){
+      workshopFrame.current.contentWindow.postMessage(selectedAssignment?{type:"levelup-vcc-init",assignmentId:selectedAssignment.id,mask:selectedAssignment.section_mask,completed:!!selectedAssignment.completed_at}:{type:"levelup-vcc-unavailable"},window.location.origin);
+    }
+  },[workshop?.id,selectedAssignment?.id]);
   const [period, setPeriod] = useState<"week" | "all">("week");
   const [failedArtwork, setFailedArtwork] = useState<string[]>([]);
   const artwork = BASE + (alternateWorld ? "relaxed.webp" : "immersive.webp");
@@ -143,11 +176,11 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
         </a>)}
         <p className="lu-plaza-note">Explore any activity and return directly to Career Lab. Your existing activity progress is preserved.</p>
       </section> : resource ? <section className="lu-vcc-workshops" aria-label="Virtual Career Center workshops">
-        {WORKSHOPS.map(item => <button key={item.id} type="button" className="lu-vcc-workshop" onClick={() => setScreen(item.id)}>
+        {WORKSHOPS.map(item => { const assigned=assignments.find(a=>workshopCatalog[a.workshop].screen===item.id);return <button key={item.id} type="button" className="lu-vcc-workshop" onClick={() => setScreen(item.id)}>
           <img src={WORKSHOP_BASE + item.image} alt="" loading="lazy" />
-          <span className="lu-vcc-workshop-copy"><strong>{item.title}</strong><span>{item.description}</span><span className="lu-vcc-open">Start workshop <ArrowUpRight size={16} aria-hidden="true" /></span></span>
-        </button>)}
-        <p className="lu-plaza-note">Optional practice · Workshops do not change your Opportunity City progress or Learning Points.</p>
+          <span className="lu-vcc-workshop-copy"><strong>{item.title}</strong><span>{item.description}</span>{assigned&&<span className="lu-vcc-assigned-tag">{assignmentStatus(assigned)} · {visitedCount(assigned)}/{workshopCatalog[assigned.workshop].total} sections{assigned.completed_at ? "" : assigned.due_date ? " · due "+dateLabel(assigned.due_date) : ""}</span>}<span className="lu-vcc-open">{assigned?.completed_at?"Review workshop":assigned?.started_at?"Continue workshop":"Start workshop"} <ArrowUpRight size={16} aria-hidden="true" /></span></span>
+        </button>})}
+        <p className="lu-plaza-note">Explore on your own or complete workshops assigned by your coach. Workshops do not change your Opportunity City progress or Learning Points.</p>
       </section> : workshop ? <iframe key={workshop.id} ref={workshopFrame} className="lu-vcc-frame" title={workshop.title} src={WORKSHOP_BASE + workshop.href} allow="microphone 'self'" /> : playingGame ? <iframe ref={playingSkill ? skillFrame : playingRush ? rushFrame : playingPayday ? paydayFrame : undefined} className="lu-arcade-game" title={playingSkill ? "Skill Swipe" : playingRush ? "Interview Rush" : playingPayday ? "Payday Power-Up" : "Resume Renegade"} src={playingSkill ? GAME_URL : import.meta.env.BASE_URL + (playingRush ? "arcade/interview-rush.html" : playingPayday ? "arcade/payday-power-up.html" : "arcade/resume-renegade.html")} /> : <>
       <section className="lu-arcade-interior" aria-label="Arcade machines">
         <p>Choose a machine to play. More games are coming soon.</p>

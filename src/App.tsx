@@ -22,6 +22,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { configured, redirectUrl, supabase } from "./supabase";
 import { OfflinePanel } from "./OfflinePanel";
 import { OpportunityPlaza } from "./OpportunityPlaza";
+import { AssignedWorkshopNotice, useWorkshopAssignments, type WorkshopScreen } from "./workshopAssignments";
 import { flushOfflineProgress, mergeOfflineProgress } from "./offlineProgress";
 
 type ProgressRow = {
@@ -224,6 +225,7 @@ function profileNameKey(userId: string) {
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
+  const workshopAssignments=useWorkshopAssignments(session?.user.id);
   const [authReady, setAuthReady] = useState(false);
   // Recover a pending employer/staff Expo destination when a shared magic-link
   // email lands on the main Level Up app. Restrict navigation to trusted local paths.
@@ -289,7 +291,7 @@ export function App() {
   const [message, setMessage] = useState("");
   const [activeKey, setActiveKey] = useState<DistrictKey | null>(null);
   const [plazaOpen, setPlazaOpen] = useState(() => ["career-lab", "arcade", "virtual-career-center"].includes(new URLSearchParams(window.location.search).get("plaza") || ""));
-  const [plazaEntry, setPlazaEntry] = useState<"map" | "lab" | "arcade" | "resource">(() => { const plaza = new URLSearchParams(window.location.search).get("plaza"); return plaza === "career-lab" ? "lab" : plaza === "arcade" ? "arcade" : plaza === "virtual-career-center" ? "resource" : "map"; });
+  const [plazaEntry, setPlazaEntry] = useState<"map" | "lab" | "arcade" | "resource" | WorkshopScreen>(() => { const plaza = new URLSearchParams(window.location.search).get("plaza"); return plaza === "career-lab" ? "lab" : plaza === "arcade" ? "arcade" : plaza === "virtual-career-center" ? "resource" : "map"; });
   const plazaLaunchRef = useRef<HTMLButtonElement>(null);
   const plazaEntryTrigger = useRef<HTMLButtonElement | null>(null);
   const [districtPlaying, setDistrictPlaying] = useState(false);
@@ -703,6 +705,7 @@ export function App() {
         <div className="journey-meter"><span>{seriesComplete ? "WORK READY SERIES COMPLETE" : "CURRENT PATH"}</span><strong>{currentPath}</strong><div><i style={{ width: `${Math.min(100, (completedCount / CORE_SEQUENCE.length) * 100)}%` }} /></div><b>{completedCount} OF {CORE_SEQUENCE.length} EXPERIENCES COMPLETE</b></div>
       </section>
 
+      <AssignedWorkshopNotice rows={workshopAssignments.assignments} error={workshopAssignments.error} onRetry={()=>void workshopAssignments.refresh()} onOpen={screen=>{setPlazaEntry(screen);setPlazaOpen(true)}} />
       {message ? <div className="notice">{message}</div> : null}
       {PINAL_SMS_PILOT_ACTIVE && county==="Pinal" && session && !session.user.phone && phoneSettingsOpen ? <section id="phone-sign-in-settings" className="phone-link-panel" aria-label="Link mobile phone">
         <strong>Add text-message sign-in</strong>
@@ -864,7 +867,7 @@ export function App() {
           </div>
         </div> : null}
       </section>
-      {plazaOpen && <OpportunityPlaza alternateWorld={alternateWorld} initialScreen={plazaEntry} onClose={closePlaza} />}
+      {plazaOpen && <OpportunityPlaza alternateWorld={alternateWorld} initialScreen={plazaEntry} onClose={closePlaza} assignments={workshopAssignments.assignments} saveAssignment={workshopAssignments.save} />}
     </main>
   );
 }

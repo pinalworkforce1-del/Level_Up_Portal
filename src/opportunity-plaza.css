@@ -139,3 +139,9 @@ body:has(.lu-plaza[open]) { overflow: hidden; }
 .lu-vcc-workshops > .lu-plaza-note { grid-column:1/-1; }
 .lu-vcc-frame { display:block; width:100%; height: min(82dvh,1080px); min-height:470px; border:1px solid #405785; border-radius:14px; background:#0b1c28; }
 @media(max-width:760px) { .lu-vcc-workshops {grid-template-columns:1fr;} .lu-vcc-workshop-copy {padding:16px;} .lu-vcc-frame {height:76dvh;min-height:360px;} }
+
+.lu-assigned-notice{margin:12px 0 18px;padding:16px;border:1px solid #49d6f477;border-radius:14px;background:#0c2035;color:#eaf5ff;box-shadow:0 0 22px #03d5ff0d}
+.lu-assigned-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lu-assigned-heading h2{font-size:1.15rem;margin:0 0 4px}.lu-assigned-heading p{margin:0;font-size:.85rem;color:#b5cbe0}.lu-assigned-heading>span{color:#90e9ff;font-size:.8rem;font-weight:700}
+.lu-assigned-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;margin-top:12px}
+.lu-assigned-grid button{display:grid;gap:6px;text-align:left;padding:12px;color:#eaf5ff;background:#122c46;border:1px solid #3c667d;border-radius:9px;font:inherit;cursor:pointer}.lu-assigned-grid button:hover,.lu-assigned-grid button:focus-visible{border-color:#a4edff}.lu-assigned-grid button span{font-size:.78rem;color:#b3c7df}.lu-assigned-grid button b{font-size:.8rem;color:#a4edff}.lu-assigned-grid progress{width:100%;height:7px;accent-color:#60d9ed}.lu-vcc-assigned-tag{display:block;color:#a5f3fc!important;font-size:.8rem;font-weight:700}

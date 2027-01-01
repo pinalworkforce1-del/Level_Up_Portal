@@ -312,6 +312,7 @@ $('questionVideo').addEventListener('play',()=>{if(acquiring||recorder){$('quest
 $('questionVideo').addEventListener('error',()=>{if(mediaState.has('questionVideo'))$('questionVideoStatus').textContent='Video could not play. You can still read the question above.'});
 $('recordedAudio').addEventListener('play',()=>{pauseLessonVideos();$('questionVideo').pause()});
 window.addEventListener('pagehide',()=>{releaseVideo('questionVideo');all('[data-inline-clip]').forEach(v=>releaseVideo(v.id))});
+window.addEventListener('levelup-vcc-restore',e=>{for(let n=0;n<sections.length;n++)if(e.detail.mask&(1<<n))visited.add(n);renderNav()});
 show(0,false);
 })();
-</script><script src="./vcc-return.js"></script></body></html>
+</script><script src="./vcc-return.js"></script><script src="./vcc-assigned.js"></script></body></html>

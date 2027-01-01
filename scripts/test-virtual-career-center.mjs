@@ -23,6 +23,10 @@ for(const name of ["resume-101.html","interviews-101.html","soft-skills-101.html
   }
 }
 new Script(read("public/virtual-career-center/vcc-return.js"));
+new Script(read("public/virtual-career-center/vcc-assigned.js"));
+for(const name of ["resume-101.html","interviews-101.html","soft-skills-101.html"]){const html=read("public/virtual-career-center/"+name);assert.match(html,/vcc-assigned\.js/);assert.match(html,/levelup-vcc-restore/);}
+assert.match(read("src/workshopAssignments.tsx"),/participant_progress/);
+assert.match(read("src/OpportunityPlaza.tsx"),/event\.source!==frame/);
 assert.match(read("src/OpportunityPlaza.tsx"),/title: "Virtual Career Center"/);
 assert.match(read("src/OpportunityPlaza.tsx"),/event\.source === workshopFrame\.current\?\.contentWindow/);
 assert.match(read("src/App.tsx"),/plaza === "virtual-career-center" \? "resource"/);
