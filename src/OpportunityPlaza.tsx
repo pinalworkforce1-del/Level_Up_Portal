@@ -9,7 +9,7 @@ const WORKSHOP_BASE = import.meta.env.BASE_URL + "virtual-career-center/";
 const WORKSHOPS = [
   { id: "resume101", title: "Resume 101", description: "Build a focused résumé, highlight transferable skills and prepare a targeted action plan.", href: "resume-101.html", image: "assets/resume101/hero.png" },
   { id: "interview101", title: "Interview 101", description: "Prepare for interviews, practice STAR answers and work through six recorded questions.", href: "interviews-101.html", image: "assets/interview101/hero.png" },
-  { id: "softskills101", title: "Soft Skills 101", description: "Explore 15 workplace skills, match real behaviors and create a personal growth plan.", href: "soft-skills-101.html", image: "assets/workshop-previews/soft-skills.webp" },
+  { id: "softskills101", title: "Soft Skills 101", description: "Explore 15 workplace skills, match real behaviors and create a personal growth plan.", href: "soft-skills-101.html", image: "soft-skills-hero.webp" },
 ] as const;
 type WorkshopScreen = typeof WORKSHOPS[number]["id"];
 const CAREER_ACTIVITIES = [

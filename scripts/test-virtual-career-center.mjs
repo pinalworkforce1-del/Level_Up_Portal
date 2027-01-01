@@ -5,7 +5,10 @@ const root=new URL("../",import.meta.url);
 const read=p=>readFileSync(new URL(p,root),"utf8");
 const assets=JSON.parse(read("scripts/virtual-career-center-assets.json"));
 const paths=new Set(assets.files.map(x=>x.path));
-assert.equal(paths.size,109);
+assert.equal(paths.size,108);
+const hero=readFileSync(new URL('public/virtual-career-center/soft-skills-hero.webp',root));
+assert.equal(hero.subarray(0,4).toString(),'RIFF');
+assert.equal(hero.subarray(8,12).toString(),'WEBP');
 for(const name of ["resume-101.html","interviews-101.html","soft-skills-101.html"]){
   const html=read("public/virtual-career-center/"+name);
   assert.match(html,/data-vcc-return/);
