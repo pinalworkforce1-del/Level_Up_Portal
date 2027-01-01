@@ -31,15 +31,17 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
   const labEntry = useRef<HTMLButtonElement>(null);
   const skillFrame = useRef<HTMLIFrameElement>(null);
   const rushFrame = useRef<HTMLIFrameElement>(null);
+  const paydayFrame = useRef<HTMLIFrameElement>(null);
   const ambientAudio = useRef<HTMLAudioElement>(null);
-  const [screen, setScreen] = useState<"map" | "arcade" | "renegade" | "skill" | "rush" | "lab">(initialScreen);
+  const [screen, setScreen] = useState<"map" | "arcade" | "renegade" | "skill" | "rush" | "payday" | "lab">(initialScreen);
   const [ambientOn, setAmbientOn] = useState(() => { try { return localStorage.getItem("levelup-arcade-ambience") !== "off"; } catch { return true; } });
   const inDestination = screen !== "map";
-  const arcade = screen === "arcade" || screen === "renegade" || screen === "skill" || screen === "rush";
+  const arcade = screen === "arcade" || screen === "renegade" || screen === "skill" || screen === "rush" || screen === "payday";
   const playingRenegade = screen === "renegade";
   const playingSkill = screen === "skill";
   const playingRush = screen === "rush";
-  const playingGame = playingRenegade || playingSkill || playingRush;
+  const playingPayday = screen === "payday";
+  const playingGame = playingRenegade || playingSkill || playingRush || playingPayday;
   const lab = screen === "lab";
   const [period, setPeriod] = useState<"week" | "all">("week");
   const [failedArtwork, setFailedArtwork] = useState<string[]>([]);
@@ -75,7 +77,7 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
   }
   useEffect(() => {
     function onMessage(event: MessageEvent) {
-      if (event.origin === window.location.origin && (event.source === skillFrame.current?.contentWindow || event.source === rushFrame.current?.contentWindow) && event.data?.type === "levelup-arcade-return") setScreen("arcade");
+      if (event.origin === window.location.origin && (event.source === skillFrame.current?.contentWindow || event.source === rushFrame.current?.contentWindow || event.source === paydayFrame.current?.contentWindow) && event.data?.type === "levelup-arcade-return") setScreen("arcade");
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -100,7 +102,7 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
     </div>
     <div className="lu-plaza-content">
       <p className="lu-plaza-kicker">LEVEL UP · OPPORTUNITY CITY</p>
-      <h1 id="lu-plaza-title">{playingRenegade ? "Resume Renegade" : playingSkill ? "Skill Swipe" : playingRush ? "Interview Rush" : arcade ? "ARCADE" : lab ? "Career Lab" : "Opportunity Plaza"}</h1>
+      <h1 id="lu-plaza-title">{playingRenegade ? "Resume Renegade" : playingSkill ? "Skill Swipe" : playingRush ? "Interview Rush" : playingPayday ? "Payday Power-Up" : arcade ? "ARCADE" : lab ? "Career Lab" : "Opportunity Plaza"}</h1>
       <p>{arcade ? "Play. Practice. Compete." : lab ? "Explore career possibilities and see how they could fit your life." : "Explore at your own pace. Play, practice and discover new opportunities."}</p>
       {screen === "map" ? <>
         <div className="lu-plaza-map" data-artwork-missing={missingArtwork}>
@@ -127,7 +129,7 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
           <span>Open activity <ArrowUpRight size={16} aria-hidden="true" /></span>
         </a>)}
         <p className="lu-plaza-note">Explore any activity and return directly to Career Lab. Your existing activity progress is preserved.</p>
-      </section> : playingGame ? <iframe ref={playingSkill ? skillFrame : playingRush ? rushFrame : undefined} className="lu-arcade-game" title={playingSkill ? "Skill Swipe" : playingRush ? "Interview Rush" : "Resume Renegade"} src={playingSkill ? GAME_URL : import.meta.env.BASE_URL + (playingRush ? "arcade/interview-rush.html" : "arcade/resume-renegade.html")} /> : <>
+      </section> : playingGame ? <iframe ref={playingSkill ? skillFrame : playingRush ? rushFrame : playingPayday ? paydayFrame : undefined} className="lu-arcade-game" title={playingSkill ? "Skill Swipe" : playingRush ? "Interview Rush" : playingPayday ? "Payday Power-Up" : "Resume Renegade"} src={playingSkill ? GAME_URL : import.meta.env.BASE_URL + (playingRush ? "arcade/interview-rush.html" : playingPayday ? "arcade/payday-power-up.html" : "arcade/resume-renegade.html")} /> : <>
       <section className="lu-arcade-interior" aria-label="Arcade machines">
         <p>Choose a machine to play. More games are coming soon.</p>
         {!alternateWorld && <>
@@ -143,14 +145,16 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
           <button type="button" className="lu-arcade-machine lu-arcade-skill" onClick={() => setScreen("skill")} aria-label="Play Skill Swipe"><span>Skill Swipe</span></button>
           <button type="button" className="lu-arcade-machine lu-arcade-resume" onClick={() => setScreen("renegade")} aria-label="Play Resume Renegade"><span>Resume Renegade</span></button>
           <button type="button" className="lu-arcade-machine" style={{ left: "47%" }} onClick={() => setScreen("rush")} aria-label="Play Interview Rush"><span>Interview Rush</span></button>
-          {[12, 58, 69, 80].map((x, i) => <div className="lu-arcade-machine lu-arcade-soon" style={{ left: `${x}%` }} key={x} aria-label={`Game machine ${i + 3}: coming soon`}><span>Coming soon</span></div>)}
+          <button type="button" className="lu-arcade-machine" style={{ left: "69%" }} onClick={() => setScreen("payday")} aria-label="Play Payday Power-Up"><span>Payday Power-Up</span></button>
+          {[12, 58, 80].map(x => <div className="lu-arcade-machine lu-arcade-soon" style={{ left: `${x}%` }} key={x} aria-label="Game machine: coming soon"><span>Coming soon</span></div>)}
         </div>
         <div className="lu-arcade-options">
           <button type="button" className="lu-plaza-play" onClick={() => setScreen("skill")}>Play Skill Swipe</button>
           <button type="button" className="lu-plaza-play" onClick={() => setScreen("renegade")}>Play Resume Renegade</button>
           <button type="button" className="lu-plaza-play" onClick={() => setScreen("rush")}>Play Interview Rush</button>
+          <button type="button" className="lu-plaza-play" onClick={() => setScreen("payday")}>Play Payday Power-Up</button>
         </div>
-        <p className="lu-plaza-note">Four more machines coming soon · Arcade Points are separate from Learning Points.</p>
+        <p className="lu-plaza-note">Three more machines coming soon · Arcade Points are separate from Learning Points.</p>
       </section>
       <div className="lu-plaza-lobby">
         <section className="lu-plaza-panel">
@@ -179,3 +183,4 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
     </div>
   </dialog>;
 }
+
