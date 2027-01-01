@@ -125,3 +125,17 @@ body:has(.lu-plaza[open]) { overflow: hidden; }
 @keyframes arcade-twinkle { 0%, 100% { opacity: .18; transform: scale(.55); } 50% { opacity: .9; transform: scale(1); } }
 @keyframes arcade-machine-twinkle { 0%, 100% { opacity: .22; transform: scale(.55); } 45% { opacity: 1; transform: scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .lu-arcade-scene > img.lu-arcade-nova, .lu-arcade-sparkles i, .lu-arcade-sparkles span { animation: none; } .lu-arcade-sparkles i, .lu-arcade-sparkles span { opacity: .3; } }
+
+/* Virtual Career Center: contained in the Plaza. */
+.lu-plaza-spot-resource { border-color: #ffcf78; box-shadow: 0 0 17px #ffc65c88, 0 5px 18px #0009; }
+.lu-vcc-workshops { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.lu-vcc-workshop { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid #477ca9; border-radius:15px; padding:0; background:#112340; color:var(--plaza-ink); text-align:left; }
+.lu-vcc-workshop:hover { border-color:#73e6ff; background:#183756; }
+.lu-vcc-workshop > img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:#14223f; }
+.lu-vcc-workshop-copy { display:flex; flex:1; flex-direction:column; align-items:flex-start; gap:10px; padding:20px; }
+.lu-vcc-workshop-copy > strong { font-size:1.3rem; color:#eef5ff; }
+.lu-vcc-workshop-copy > span { color:var(--plaza-muted); font-size:.95rem; line-height:1.5; }
+.lu-vcc-workshop-copy .lu-vcc-open { display:flex; align-items:center; gap:7px; margin-top:auto; padding-top:7px; color:#8fe8ff; font-weight:750; }
+.lu-vcc-workshops > .lu-plaza-note { grid-column:1/-1; }
+.lu-vcc-frame { display:block; width:100%; height: min(82dvh,1080px); min-height:470px; border:1px solid #405785; border-radius:14px; background:#0b1c28; }
+@media(max-width:760px) { .lu-vcc-workshops {grid-template-columns:1fr;} .lu-vcc-workshop-copy {padding:16px;} .lu-vcc-frame {height:76dvh;min-height:360px;} }

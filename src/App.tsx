@@ -288,8 +288,8 @@ export function App() {
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
   const [activeKey, setActiveKey] = useState<DistrictKey | null>(null);
-  const [plazaOpen, setPlazaOpen] = useState(() => ["career-lab", "arcade"].includes(new URLSearchParams(window.location.search).get("plaza") || ""));
-  const [plazaEntry, setPlazaEntry] = useState<"map" | "lab" | "arcade">(() => { const plaza = new URLSearchParams(window.location.search).get("plaza"); return plaza === "career-lab" ? "lab" : plaza === "arcade" ? "arcade" : "map"; });
+  const [plazaOpen, setPlazaOpen] = useState(() => ["career-lab", "arcade", "virtual-career-center"].includes(new URLSearchParams(window.location.search).get("plaza") || ""));
+  const [plazaEntry, setPlazaEntry] = useState<"map" | "lab" | "arcade" | "resource">(() => { const plaza = new URLSearchParams(window.location.search).get("plaza"); return plaza === "career-lab" ? "lab" : plaza === "arcade" ? "arcade" : plaza === "virtual-career-center" ? "resource" : "map"; });
   const plazaLaunchRef = useRef<HTMLButtonElement>(null);
   const plazaEntryTrigger = useRef<HTMLButtonElement | null>(null);
   const [districtPlaying, setDistrictPlaying] = useState(false);
@@ -611,7 +611,7 @@ export function App() {
     setPlazaOpen(false);
     setPlazaEntry("map");
     const url = new URL(window.location.href);
-    if (["career-lab", "arcade"].includes(url.searchParams.get("plaza") || "")) {
+    if (["career-lab", "arcade", "virtual-career-center"].includes(url.searchParams.get("plaza") || "")) {
       url.searchParams.delete("plaza");
       window.history.replaceState(window.history.state, "", url.href);
     }

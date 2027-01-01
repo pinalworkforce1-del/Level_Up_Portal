@@ -1,0 +1,551 @@
+{
+  "source": "https://github.com/pinalworkforce1-del/BOOST-Workshops.git",
+  "revision": "9b57aa1ce9331912984e61992391d9a515fdb62f",
+  "files": [
+    {
+      "path": "assets/interview101/hero.png",
+      "sha": "f20169b4da0f5f59685ec62350cfa6e3c4f4d3a3",
+      "bytes": 2036488
+    },
+    {
+      "path": "assets/interview101/illustration-02.webp",
+      "sha": "8c26cbf7e13cfb1102f7693a8a56acefce8afaeb",
+      "bytes": 51098
+    },
+    {
+      "path": "assets/interview101/illustration-03.webp",
+      "sha": "1adc8da286ca64f081e3f45beb0acfec9b63d6fc",
+      "bytes": 50000
+    },
+    {
+      "path": "assets/interview101/illustration-04.webp",
+      "sha": "61d1834a9f5ae8850c80a6037b9d07d19d4a6a18",
+      "bytes": 54636
+    },
+    {
+      "path": "assets/interview101/illustration-05.webp",
+      "sha": "0b6827519a6e25981d383640c4368e7e7c1a0895",
+      "bytes": 41292
+    },
+    {
+      "path": "assets/interview101/illustration-06.webp",
+      "sha": "515fa5358aff30045403f6f66f9d8c6355624d90",
+      "bytes": 71588
+    },
+    {
+      "path": "assets/interview101/illustration-07.webp",
+      "sha": "e291dfa5fc2b3ce893f53818afefdd9a7ed8c8d5",
+      "bytes": 61262
+    },
+    {
+      "path": "assets/interview101/illustration-08.webp",
+      "sha": "61199bf184c783a9d4e68b636584832e53c835b2",
+      "bytes": 50316
+    },
+    {
+      "path": "assets/interview101/interview-q01-introduction.jpg",
+      "sha": "27374772bf39f3c1aff652ea6f06bd3e6ac647e9",
+      "bytes": 15984
+    },
+    {
+      "path": "assets/interview101/interview-q01-introduction.mp4",
+      "sha": "372dd5164a55e90766ec43c9bbdb0906a94d1e05",
+      "bytes": 155121
+    },
+    {
+      "path": "assets/interview101/interview-q01-introduction.vtt",
+      "sha": "7a0830312a787ea45a2cba14e0bda7f47e796473",
+      "bytes": 149
+    },
+    {
+      "path": "assets/interview101/interview-q02-role-fit.jpg",
+      "sha": "4d3e23468a95340bfd78a684d35db731385c0994",
+      "bytes": 16157
+    },
+    {
+      "path": "assets/interview101/interview-q02-role-fit.mp4",
+      "sha": "a4743ddd19f67df4537f2410106859cf16a5dbba",
+      "bytes": 168255
+    },
+    {
+      "path": "assets/interview101/interview-q02-role-fit.vtt",
+      "sha": "742e4de1b8a4699f513ec9ff63584cb2e3091278",
+      "bytes": 167
+    },
+    {
+      "path": "assets/interview101/interview-q03-challenge.jpg",
+      "sha": "754d502a021c71570ae983fad5309e325179e0b2",
+      "bytes": 16017
+    },
+    {
+      "path": "assets/interview101/interview-q03-challenge.mp4",
+      "sha": "24acd1f2087365ef342078edfe340cd8b70dfc6c",
+      "bytes": 196037
+    },
+    {
+      "path": "assets/interview101/interview-q03-challenge.vtt",
+      "sha": "8fba7dcbf1ebfe11eca0b04548ddbdff41ac3554",
+      "bytes": 160
+    },
+    {
+      "path": "assets/interview101/interview-q04-customer-service.jpg",
+      "sha": "2a7c6be0eb5da61ad5fac1c69d17150b64be9411",
+      "bytes": 15977
+    },
+    {
+      "path": "assets/interview101/interview-q04-customer-service.mp4",
+      "sha": "1ae9c51a963fd2420b45d0c980c64fcf435d9d8c",
+      "bytes": 291430
+    },
+    {
+      "path": "assets/interview101/interview-q04-customer-service.vtt",
+      "sha": "009dec8a31a0cad772182d57e2a5328e3b82948b",
+      "bytes": 222
+    },
+    {
+      "path": "assets/interview101/interview-q04-generic-teamwork.jpg",
+      "sha": "1ffd86df834e46b7f7b5b8f0943b187c458fe3db",
+      "bytes": 15991
+    },
+    {
+      "path": "assets/interview101/interview-q04-generic-teamwork.mp4",
+      "sha": "a0b2bf06644176789fadcb6712a9418560b70196",
+      "bytes": 252623
+    },
+    {
+      "path": "assets/interview101/interview-q04-generic-teamwork.vtt",
+      "sha": "496ac1a0365a7d64dbbd3df9e8d320bec7878a3b",
+      "bytes": 213
+    },
+    {
+      "path": "assets/interview101/interview-q04-health-care.jpg",
+      "sha": "910dee29ba3e2ab4ca90092fe5f95daf1aac454a",
+      "bytes": 15979
+    },
+    {
+      "path": "assets/interview101/interview-q04-health-care.mp4",
+      "sha": "acc852d829ca3f69c33d186413460a1c61f8258a",
+      "bytes": 262646
+    },
+    {
+      "path": "assets/interview101/interview-q04-health-care.vtt",
+      "sha": "9ca025e6e6052a2f0af21ef01359fbfe2b73b933",
+      "bytes": 232
+    },
+    {
+      "path": "assets/interview101/interview-q04-office-accuracy.jpg",
+      "sha": "8503ddd7e299d3ab103aa218fc922153444094be",
+      "bytes": 15878
+    },
+    {
+      "path": "assets/interview101/interview-q04-office-accuracy.mp4",
+      "sha": "6b1db13885f8e243779f683ffa1e4f700ae75ba4",
+      "bytes": 354410
+    },
+    {
+      "path": "assets/interview101/interview-q04-office-accuracy.vtt",
+      "sha": "2ed7c063751b25f008e1931bd7f58c6a051861bc",
+      "bytes": 257
+    },
+    {
+      "path": "assets/interview101/interview-q04-production-quality.jpg",
+      "sha": "a03848490df09db84c5584a2dd819857f7991dbf",
+      "bytes": 16062
+    },
+    {
+      "path": "assets/interview101/interview-q04-production-quality.mp4",
+      "sha": "a1b2638f6dbb1b47a38b2646aeaa62e41fae4bac",
+      "bytes": 240827
+    },
+    {
+      "path": "assets/interview101/interview-q04-production-quality.vtt",
+      "sha": "f3683bc9ae94f91ea1587cdeeaacb45c6fee5db4",
+      "bytes": 240
+    },
+    {
+      "path": "assets/interview101/interview-q04-trades-problem.jpg",
+      "sha": "0db650660d41ea7530c85671ed5681ce780f2e25",
+      "bytes": 16028
+    },
+    {
+      "path": "assets/interview101/interview-q04-trades-problem.mp4",
+      "sha": "7f0520071a4751a9518aaff234be7d0a6ad12be3",
+      "bytes": 348093
+    },
+    {
+      "path": "assets/interview101/interview-q04-trades-problem.vtt",
+      "sha": "7f45d4e498063fdbf939fa8ca9ba29fb97f2e588",
+      "bytes": 282
+    },
+    {
+      "path": "assets/interview101/interview-q05-customer-priorities.jpg",
+      "sha": "079e1ca73f39daa9dec491208904ae537a84533a",
+      "bytes": 16111
+    },
+    {
+      "path": "assets/interview101/interview-q05-customer-priorities.mp4",
+      "sha": "665cbaca403d2a84456c57ebcf845e4661291565",
+      "bytes": 273286
+    },
+    {
+      "path": "assets/interview101/interview-q05-customer-priorities.vtt",
+      "sha": "337a06dce2c4f57bf5436efc0a53f8a5cd1fe6cf",
+      "bytes": 264
+    },
+    {
+      "path": "assets/interview101/interview-q05-generic-learning.jpg",
+      "sha": "7f4d1789360b9e93ea0d975bc98117f306ae8315",
+      "bytes": 16124
+    },
+    {
+      "path": "assets/interview101/interview-q05-generic-learning.mp4",
+      "sha": "4551ce8ad1779e80f6fa40fe8c688d1eac8563cc",
+      "bytes": 211484
+    },
+    {
+      "path": "assets/interview101/interview-q05-generic-learning.vtt",
+      "sha": "a44101f0ad1798b37ff21f9156efcb9a6ffcfbab",
+      "bytes": 201
+    },
+    {
+      "path": "assets/interview101/interview-q05-health-escalation.jpg",
+      "sha": "546a5dda1c45f353b06315a74b51231fabcb03d5",
+      "bytes": 16009
+    },
+    {
+      "path": "assets/interview101/interview-q05-health-escalation.mp4",
+      "sha": "8057644912b9c8aaae26117cbb113b510bfdb090",
+      "bytes": 207677
+    },
+    {
+      "path": "assets/interview101/interview-q05-health-escalation.vtt",
+      "sha": "c385cbaf17ca496eb9fa0b9938fba431104a446b",
+      "bytes": 173
+    },
+    {
+      "path": "assets/interview101/interview-q05-office-priorities.jpg",
+      "sha": "3e8e3c313bb60a6ef1d6f494e45a7638adf3e555",
+      "bytes": 15977
+    },
+    {
+      "path": "assets/interview101/interview-q05-office-priorities.mp4",
+      "sha": "01632cd2d95d844e813311a70eff830ab0d666fd",
+      "bytes": 309208
+    },
+    {
+      "path": "assets/interview101/interview-q05-office-priorities.vtt",
+      "sha": "c032684738f34f18e82e748adbfc14966ca38f8f",
+      "bytes": 282
+    },
+    {
+      "path": "assets/interview101/interview-q05-production-safety.jpg",
+      "sha": "65bb834703c07842898c5cce4d76edc2a69b708b",
+      "bytes": 16054
+    },
+    {
+      "path": "assets/interview101/interview-q05-production-safety.mp4",
+      "sha": "c4a1a751d78e9b87c89c6e6cad39c54efcacca85",
+      "bytes": 353157
+    },
+    {
+      "path": "assets/interview101/interview-q05-production-safety.vtt",
+      "sha": "16477a3a36b152ce78691033bc12c8f1a8026a33",
+      "bytes": 293
+    },
+    {
+      "path": "assets/interview101/interview-q05-trades-safety.jpg",
+      "sha": "78ccc062a055a8a8383c36c7c4e69d1c41767e78",
+      "bytes": 16091
+    },
+    {
+      "path": "assets/interview101/interview-q05-trades-safety.mp4",
+      "sha": "8245d5076a889880d4657c8ba9537ad023b1cbc3",
+      "bytes": 237908
+    },
+    {
+      "path": "assets/interview101/interview-q05-trades-safety.vtt",
+      "sha": "1fafe6a0d715b80ff143d268c687bd27e172e3b2",
+      "bytes": 208
+    },
+    {
+      "path": "assets/interview101/interview-q06-close.jpg",
+      "sha": "f0831cf36a63e58ce02cb788d90f34fdc023b11b",
+      "bytes": 15931
+    },
+    {
+      "path": "assets/interview101/interview-q06-close.mp4",
+      "sha": "73d56b9262d2beecb305e23765ea0972fcb846ca",
+      "bytes": 176424
+    },
+    {
+      "path": "assets/interview101/interview-q06-close.vtt",
+      "sha": "742a736f8779ede20344495e959cf5df607369b5",
+      "bytes": 170
+    },
+    {
+      "path": "assets/interview101/lesson-01-purpose.jpg",
+      "sha": "eab28ad33cce630ef4cb0550662411e07d985610",
+      "bytes": 24121
+    },
+    {
+      "path": "assets/interview101/lesson-01-purpose.mp4",
+      "sha": "081a05bfbb345834b5fca1a9ce88202873447f0c",
+      "bytes": 1647109
+    },
+    {
+      "path": "assets/interview101/lesson-01-purpose.vtt",
+      "sha": "5c171d6e5a98b65fce4d4a0e593dfc572528d785",
+      "bytes": 1294
+    },
+    {
+      "path": "assets/interview101/lesson-02-formats.jpg",
+      "sha": "5cfed1561ee56be916854b3de61f823fbaa4807b",
+      "bytes": 25937
+    },
+    {
+      "path": "assets/interview101/lesson-02-formats.mp4",
+      "sha": "07e682a1124ef68c40970b1366c5a08547e5de94",
+      "bytes": 1859434
+    },
+    {
+      "path": "assets/interview101/lesson-02-formats.vtt",
+      "sha": "fcdcb682bf85890e5564b0eb2527bf3eb0ecc334",
+      "bytes": 1343
+    },
+    {
+      "path": "assets/interview101/lesson-03-prepare.jpg",
+      "sha": "d1eccb9a760d1426c21bdd9641766837f87ec878",
+      "bytes": 24237
+    },
+    {
+      "path": "assets/interview101/lesson-03-prepare.mp4",
+      "sha": "ca00427a648c50959fd6095bda0308bd00c33a4a",
+      "bytes": 1580559
+    },
+    {
+      "path": "assets/interview101/lesson-03-prepare.vtt",
+      "sha": "d10c403f0c0fb9e05d006e1c3378313b57fb2183",
+      "bytes": 1290
+    },
+    {
+      "path": "assets/interview101/lesson-04-first-impressions.jpg",
+      "sha": "3051d3e98a0091b471c2ca4cd6004a08013de773",
+      "bytes": 24353
+    },
+    {
+      "path": "assets/interview101/lesson-04-first-impressions.mp4",
+      "sha": "dca06234d1d68e23b7e18b6547702c82d95fcd0d",
+      "bytes": 1433640
+    },
+    {
+      "path": "assets/interview101/lesson-04-first-impressions.vtt",
+      "sha": "8c7fbb29cd4449aefa6505f8ef6f6588a4c02801",
+      "bytes": 1219
+    },
+    {
+      "path": "assets/interview101/lesson-05-star.jpg",
+      "sha": "05296d00da160404f2af341c920e7cbfd3f421b6",
+      "bytes": 23968
+    },
+    {
+      "path": "assets/interview101/lesson-05-star.mp4",
+      "sha": "b434d733291088fc549623137c1c6925c496773b",
+      "bytes": 1827374
+    },
+    {
+      "path": "assets/interview101/lesson-05-star.vtt",
+      "sha": "8b26c0713def8b5c64c6693c58284aec4f205d26",
+      "bytes": 1358
+    },
+    {
+      "path": "assets/interview101/lesson-06-follow-up.jpg",
+      "sha": "00b2d873d59202edd206d57dc76e886d45835b2a",
+      "bytes": 24169
+    },
+    {
+      "path": "assets/interview101/lesson-06-follow-up.mp4",
+      "sha": "8f7da9868fc2382fcc6967bd0f97d384deb4a4e8",
+      "bytes": 1592863
+    },
+    {
+      "path": "assets/interview101/lesson-06-follow-up.vtt",
+      "sha": "801f7467c90f05f2561782f270227fe398d18ce6",
+      "bytes": 1326
+    },
+    {
+      "path": "assets/interview101/lesson-07-mock.jpg",
+      "sha": "e3ba365d542cd59f61db558598ac3e3bca7da7a2",
+      "bytes": 24253
+    },
+    {
+      "path": "assets/interview101/lesson-07-mock.mp4",
+      "sha": "41a519d8afc9ea74cad74004af2f6fde27fe58f6",
+      "bytes": 1777729
+    },
+    {
+      "path": "assets/interview101/lesson-07-mock.vtt",
+      "sha": "658dbae66b26237e307b241e5bb405fbc8058dfd",
+      "bytes": 1303
+    },
+    {
+      "path": "assets/interview101/lesson-08-review.jpg",
+      "sha": "52008ab356835be3c1ebaf03b95fbfed107cc13a",
+      "bytes": 24392
+    },
+    {
+      "path": "assets/interview101/lesson-08-review.mp4",
+      "sha": "3c14522a681f870dc0253a43b6d74425de8af0c7",
+      "bytes": 1834761
+    },
+    {
+      "path": "assets/interview101/lesson-08-review.vtt",
+      "sha": "7dfcf6c79b32b2151d9f8021a95fb1c5ca8a3f55",
+      "bytes": 1392
+    },
+    {
+      "path": "assets/resume101/ai.jpg",
+      "sha": "76b7ed81055738e8cb67c0555b91b5bfe122f97f",
+      "bytes": 42133
+    },
+    {
+      "path": "assets/resume101/ai.mp4",
+      "sha": "d1bf169a579c644a81ab6ee709b27faa3190331d",
+      "bytes": 4053585
+    },
+    {
+      "path": "assets/resume101/evidence.jpg",
+      "sha": "ce985631b33c4c34720e30d674604483b9f95505",
+      "bytes": 42723
+    },
+    {
+      "path": "assets/resume101/evidence.mp4",
+      "sha": "14ac150c9943979056bd655dfc462e866cd27556",
+      "bytes": 3912271
+    },
+    {
+      "path": "assets/resume101/finish.jpg",
+      "sha": "acc1f00ca46e25ff8d0ad2defd5c953c8cc86f42",
+      "bytes": 42314
+    },
+    {
+      "path": "assets/resume101/finish.mp4",
+      "sha": "c6e5d270c4765a63d7609b43698dde372327118a",
+      "bytes": 3339456
+    },
+    {
+      "path": "assets/resume101/format.jpg",
+      "sha": "8886c1ce4065f4a4f7e0dad3c2cecb2fbce0fb82",
+      "bytes": 42187
+    },
+    {
+      "path": "assets/resume101/format.mp4",
+      "sha": "41bd419fb4cd798c3c4fd73764e3552ca1871fa1",
+      "bytes": 4021808
+    },
+    {
+      "path": "assets/resume101/hero.png",
+      "sha": "01fdc86b4389928005e846946350ad4fe440d2ca",
+      "bytes": 2256997
+    },
+    {
+      "path": "assets/resume101/intro-revised.jpg",
+      "sha": "48b8b6cea1abb86e6f3a857695151600d3084f47",
+      "bytes": 42256
+    },
+    {
+      "path": "assets/resume101/intro-revised.mp4",
+      "sha": "ad3317f4f808cafc459a02a555a637423858ee2a",
+      "bytes": 3587338
+    },
+    {
+      "path": "assets/resume101/parts.jpg",
+      "sha": "a5c3aae7891918f17bd8c90215946b75a5c605f0",
+      "bytes": 41748
+    },
+    {
+      "path": "assets/resume101/parts.mp4",
+      "sha": "73ad43ce667bb860f0323fcad623fababce38aff",
+      "bytes": 3114426
+    },
+    {
+      "path": "assets/resume101/target.jpg",
+      "sha": "68b39a4d1d16b784d96a7d441553b1e128a56d88",
+      "bytes": 42092
+    },
+    {
+      "path": "assets/resume101/target.mp4",
+      "sha": "ee83f170549d3d4ae7cc5a9f5da6e92347361d90",
+      "bytes": 3709375
+    },
+    {
+      "path": "assets/softskills101/lesson-01-what-are-soft-skills.mp4",
+      "sha": "54872805216507e6ea90896ab03a2f840d36bb86",
+      "bytes": 360065
+    },
+    {
+      "path": "assets/softskills101/lesson-01-what-are-soft-skills.vtt",
+      "sha": "e691f1540831b96f86ec1e07f317bafb83c9d8a1",
+      "bytes": 1211
+    },
+    {
+      "path": "assets/softskills101/lesson-02-why-soft-skills-matter.mp4",
+      "sha": "bea1e155b5863c3ed704720631c59a399a7b34cb",
+      "bytes": 360065
+    },
+    {
+      "path": "assets/softskills101/lesson-02-why-soft-skills-matter.vtt",
+      "sha": "e02d7695b7eb1fb3fe6fd954cf602baa7a99c012",
+      "bytes": 1298
+    },
+    {
+      "path": "assets/softskills101/lesson-03-two-skill-sets.mp4",
+      "sha": "420c0a9bd8965867440453e52211515264753c4e",
+      "bytes": 360064
+    },
+    {
+      "path": "assets/softskills101/lesson-04-key-soft-skills.mp4",
+      "sha": "7bb2fd02bd969bfcc776e4b8a94997d30c217273",
+      "bytes": 360065
+    },
+    {
+      "path": "assets/softskills101/lesson-04-key-soft-skills.vtt",
+      "sha": "fc789bad6289619e26033b5d1617e2dba9e01fc5",
+      "bytes": 1447
+    },
+    {
+      "path": "assets/softskills101/lesson-05-match-the-behavior.mp4",
+      "sha": "1f99ec0f413612515bea6d8424c4ba2b70a929b5",
+      "bytes": 360064
+    },
+    {
+      "path": "assets/softskills101/lesson-05-match-the-behavior.vtt",
+      "sha": "8e5a99b5b75e3ed51a853a4ce8a93762d135ba7b",
+      "bytes": 1401
+    },
+    {
+      "path": "assets/softskills101/lesson-06-self-reflection.mp4",
+      "sha": "92483c35b8e89363c2f552ae039f7955e57818e3",
+      "bytes": 360064
+    },
+    {
+      "path": "assets/softskills101/lesson-06-self-reflection.vtt",
+      "sha": "a885933b45baf7da05fffe7a3730eab0195a44aa",
+      "bytes": 1357
+    },
+    {
+      "path": "assets/softskills101/lesson-07-growth-plan.mp4",
+      "sha": "a4aa1f5e9bc78afdd0961cb8292245237682262a",
+      "bytes": 360064
+    },
+    {
+      "path": "assets/softskills101/lesson-07-growth-plan.vtt",
+      "sha": "3154104cca3ed523ae7b10a94ea653245984843f",
+      "bytes": 1382
+    },
+    {
+      "path": "assets/workshop-previews/soft-skills.webp",
+      "sha": "7660a60919eb6c273e1d99922d45691b0356b782",
+      "bytes": 786445
+    }
+  ]
+}

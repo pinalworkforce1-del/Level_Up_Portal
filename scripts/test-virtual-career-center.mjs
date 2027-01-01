@@ -1,0 +1,26 @@
+import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
+import assert from "node:assert/strict";
+const root=new URL("../",import.meta.url);
+const read=p=>readFileSync(new URL(p,root),"utf8");
+const assets=JSON.parse(read("scripts/virtual-career-center-assets.json"));
+const paths=new Set(assets.files.map(x=>x.path));
+assert.equal(paths.size,109);
+for(const name of ["resume-101.html","interviews-101.html","soft-skills-101.html"]){
+  const html=read("public/virtual-career-center/"+name);
+  assert.match(html,/data-vcc-return/);
+  assert.match(html,/\.\/vcc-return\.js/);
+  assert.doesNotMatch(html,/<script src="\/(?:workshop-media|guest-rosie|assigned-workshop)/);
+  assert.doesNotMatch(html,/(?:src|poster|href)="\/assets\//);
+  for(const m of html.matchAll(/\.\/(assets\/[\w./-]+\.(?:mp4|png|jpg|webp|vtt))/g)) assert.ok(paths.has(m[1]),name+": missing "+m[1]);
+  for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(m[1],{filename:name});
+  if(name==="soft-skills-101.html") {
+    for(const m of html.matchAll(/data-narration="([^"]+)"/g)) assert.ok(paths.has("assets/softskills101/"+m[1]+".mp4"));
+    assert.doesNotMatch(html,/localStorage\./);
+  }
+}
+new Script(read("public/virtual-career-center/vcc-return.js"));
+assert.match(read("src/OpportunityPlaza.tsx"),/title: "Virtual Career Center"/);
+assert.match(read("src/OpportunityPlaza.tsx"),/event\.source === workshopFrame\.current\?\.contentWindow/);
+assert.match(read("src/App.tsx"),/plaza === "virtual-career-center" \? "resource"/);
+console.log("Virtual Career Center source, inline scripts, navigation and asset references passed.");
