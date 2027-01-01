@@ -270,6 +270,10 @@ export function App() {
   const journeyPositions = alternateWorld ? ALT_JOURNEY : JOURNEY_POSITIONS;
   const [name, setName] = useState("");
   const [needsName, setNeedsName] = useState(false);
+  const [needsArea, setNeedsArea] = useState(true);
+  const [areaChoice, setAreaChoice] = useState("");
+  const [areaMessage, setAreaMessage] = useState("");
+  const [savingArea, setSavingArea] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [optionalEmail, setOptionalEmail] = useState("");
@@ -349,7 +353,7 @@ export function App() {
     let active = true;
     setLoading(true);
     Promise.all([
-      supabase.from("profiles").select("display_name").eq("user_id", session.user.id).maybeSingle(),
+      supabase.from("profiles").select("display_name,county").eq("user_id", session.user.id).maybeSingle(),
       supabase.from("module_progress").select("module_id,xp,is_complete,journey_state,updated_at").eq("user_id", session.user.id),
     ]).then(async ([profile, progress]) => {
       if (!active) return;
@@ -360,11 +364,6 @@ export function App() {
       setName(canonicalName);
       setNameDraft(canonicalName);
       setNeedsName(!canonicalName && navigator.onLine);
-      const pendingCounty = (localStorage.getItem("level-up-pending-county") || county) as "Pinal" | "Northern" | "UFO - Eastern New Mexico" | "";
-      if (pendingCounty && profile.data) {
-        await supabase!.from("profiles").update({ county: pendingCounty }).eq("user_id", session.user.id);
-        localStorage.setItem("level-up-pending-county", pendingCounty);
-      }
       try {
         const linkRes = await fetch("https://dnijrzotfyvmmnmueknk.supabase.co/functions/v1/levelup-facilitated", {
           method: "POST",
@@ -378,6 +377,28 @@ export function App() {
         }
       } catch (err) {
         console.warn("Facilitated identity link deferred", err);
+      }
+      // Linking a facilitated account can populate the profile's area. Read it
+      // again instead of writing a browser-local choice over an existing value.
+      const areaProfile = await supabase!.from("profiles").select("county").eq("user_id", session.user.id).maybeSingle();
+      if (!active) return;
+      const savedArea = areaProfile.data?.county?.trim() || "";
+      const areaCacheKey = `level-up-confirmed-area:${session.user.id}`;
+      const confirmedArea = areaProfile.error ? localStorage.getItem(areaCacheKey) || "" : savedArea;
+      if (confirmedArea) {
+        if (!areaProfile.error) localStorage.setItem(areaCacheKey, confirmedArea);
+        setCounty(confirmedArea as "Pinal" | "Northern" | "UFO - Eastern New Mexico");
+        setNeedsArea(false);
+        setAreaMessage("");
+      } else {
+        let suggestedArea = "";
+        try {
+          const pending = JSON.parse(sessionStorage.getItem("level-up-area-signin") || "null");
+          if (pending && pending.email === session.user.email?.toLowerCase() && Date.now() - pending.time < 60 * 60 * 1000 && ["Pinal", "Northern", "UFO - Eastern New Mexico"].includes(pending.area)) suggestedArea = pending.area;
+        } catch { /* Ask for the area if the temporary selection is unavailable. */ }
+        setAreaChoice(suggestedArea);
+        setNeedsArea(true);
+        setAreaMessage(areaProfile.error ? "We couldn't check your area. Connect to the internet and try again." : "");
       }
       let cloudProgress = (progress.data as ProgressRow[] | null) ?? [];
       if (navigator.onLine) {
@@ -444,6 +465,7 @@ export function App() {
       return;
     }
     localStorage.setItem("level-up-pending-county", county);
+    sessionStorage.setItem("level-up-area-signin", JSON.stringify({ email: email.trim().toLowerCase(), area: county, time: Date.now() }));
     setMessage("");
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { emailRedirectTo: redirectUrl() } });
     if (error) return setMessage(error.message);
@@ -477,6 +499,33 @@ export function App() {
     setName(savedName);
     setNameDraft(savedName);
     setNeedsName(false);
+  }
+
+  async function saveProfileArea() {
+    if (!session || !supabase || savingArea) return;
+    if (!["Pinal", "Northern", "UFO - Eastern New Mexico"].includes(areaChoice)) {
+      setAreaMessage("Please choose your workforce area.");
+      return;
+    }
+    setSavingArea(true);
+    setAreaMessage("");
+    // Another session or a staff member may have set the area in the meantime.
+    const update = { county: areaChoice, updated_at: new Date().toISOString() };
+    const first = await supabase.from("profiles").update(update)
+      .eq("user_id", session.user.id).is("county", null).select("county").maybeSingle();
+    const second = !first.error && !first.data
+      ? await supabase.from("profiles").update(update).eq("user_id", session.user.id).eq("county", "").select("county").maybeSingle()
+      : null;
+    const { data, error: readError } = await supabase.from("profiles").select("county").eq("user_id", session.user.id).maybeSingle();
+    setSavingArea(false);
+    const savedArea = data?.county?.trim() || "";
+    if (first.error || second?.error || readError || !savedArea) {
+      setAreaMessage("We couldn't save your area. Check your connection and try again.");
+      return;
+    }
+    localStorage.setItem(`level-up-confirmed-area:${session.user.id}`, savedArea);
+    setCounty(savedArea as "Pinal" | "Northern" | "UFO - Eastern New Mexico");
+    setNeedsArea(false);
   }
 
   async function addOptionalEmail() {
@@ -651,7 +700,7 @@ export function App() {
   // O*NET assessment. Participants select a destination inside Career Tree.
   // A session-scoped flag preserves navigation back to Opportunity City.
   useEffect(() => {
-    if (!YOUTH_ENTRY || !authReady || loading || !session || needsName) return;
+    if (!YOUTH_ENTRY || !authReady || loading || !session || needsName || needsArea) return;
     if (!session.user.email && !optionalEmailSkipped && localStorage.getItem("level-up-optional-email-skip:" + session.user.id) !== "1") return;
     const path = window.location.pathname;
     if (path !== "/" && path !== BASE && path !== BASE.replace(/\/$/, "")) return;
@@ -659,7 +708,7 @@ export function App() {
     if (sessionStorage.getItem(YOUTH_LAUNCH_KEY) === session.user.id) return;
     sessionStorage.setItem(YOUTH_LAUNCH_KEY, session.user.id);
     window.location.replace(new URL(`${BASE}career-tree-next/`, window.location.origin).href);
-  }, [authReady, loading, session, needsName, optionalEmailSkipped]);
+  }, [authReady, loading, session, needsName, needsArea, optionalEmailSkipped]);
 
   const activeDistrict = activeKey ? DISTRICTS[activeKey] : null;
   const activeState = activeDistrict ? districtState(activeDistrict) : "locked";
@@ -672,6 +721,7 @@ export function App() {
   if (!authReady || loading) return <main className="loading"><span className="brand-mark">LU</span><p>{YOUTH_ENTRY ? "Getting your Career Tree ready…" : "Loading Opportunity City…"}</p></main>;
   if (configured && !session) return <SignIn email={email} setEmail={setEmail} county={county} setCounty={setCounty} sent={sent} message={message} onSubmit={signIn} youthEntry={YOUTH_ENTRY} />;
   if (configured && session && needsName) return <NameGate value={nameDraft} setValue={setNameDraft} saving={savingName} message={message} onSave={saveProfileName} onSignOut={signOut} />;
+  if (configured && session && needsArea) return <AreaGate value={areaChoice} setValue={setAreaChoice} saving={savingArea} message={areaMessage} onSave={saveProfileArea} onSignOut={signOut} />;
   if (configured && session && !session.user.email && !optionalEmailSkipped && localStorage.getItem("level-up-optional-email-skip:" + session.user.id) !== "1") return <OptionalEmailGate value={optionalEmail} setValue={setOptionalEmail} busy={optionalEmailBusy} notice={optionalEmailNotice} onAdd={addOptionalEmail} onSkip={skipOptionalEmail} />;
 
   return (
@@ -888,6 +938,28 @@ function OptionalEmailGate({ value, setValue, busy, notice, onAdd, onSkip }: { v
   </main>;
 }
 
+function AreaGate({ value, setValue, saving, message, onSave, onSignOut }: { value: string; setValue: (value: string) => void; saving: boolean; message: string; onSave: () => void; onSignOut: () => void }) {
+  return <main className="signin-shell city-signin">
+    <img src={`${ASSET}opportunity-city.png`} alt="" aria-hidden="true" />
+    <div className="signin-shade" />
+    <section className="signin-card">
+      <div className="brand"><span className="brand-mark">LU</span><div><strong>LEVEL UP</strong><span>OPPORTUNITY CITY</span></div></div>
+      <h1>Choose your workforce area</h1>
+      <p>Your area helps your career coach find your progress. If you're unsure which to choose, ask your coach.</p>
+      <label htmlFor="profile-area">Workforce area</label>
+      <select id="profile-area" value={value} onChange={(event) => setValue(event.target.value)}>
+        <option value="">Choose your area</option>
+        <option value="Pinal">Pinal</option>
+        <option value="Northern">Northern</option>
+        <option value="UFO - Eastern New Mexico">UFO - Eastern New Mexico</option>
+      </select>
+      <button type="button" onClick={onSave} disabled={saving}>{saving ? "Saving…" : <>Continue <ChevronRight /></>}</button>
+      {message ? <div className="error" role="alert">{message}</div> : null}
+      <button className="text-button" type="button" onClick={onSignOut}>Use a different account</button>
+    </section>
+  </main>;
+}
+
 function NameGate({ value, setValue, saving, message, onSave, onSignOut }: { value: string; setValue: (value: string) => void; saving: boolean; message: string; onSave: () => void; onSignOut: () => void }) {
   return <main className="signin-shell city-signin">
     <img src={`${ASSET}opportunity-city.png`} alt="" aria-hidden="true" />
@@ -989,3 +1061,4 @@ function SignIn({ email, setEmail, county, setCounty, sent, message, onSubmit, y
     </section>
   </main>;
 }
+
