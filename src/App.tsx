@@ -705,7 +705,7 @@ export function App() {
         <div className="journey-meter"><span>{seriesComplete ? "WORK READY SERIES COMPLETE" : "CURRENT PATH"}</span><strong>{currentPath}</strong><div><i style={{ width: `${Math.min(100, (completedCount / CORE_SEQUENCE.length) * 100)}%` }} /></div><b>{completedCount} OF {CORE_SEQUENCE.length} EXPERIENCES COMPLETE</b></div>
       </section>
 
-      <AssignedWorkshopNotice rows={workshopAssignments.assignments} error={workshopAssignments.error} onRetry={()=>void workshopAssignments.refresh()} onOpen={screen=>{setPlazaEntry(screen);setPlazaOpen(true)}} />
+      <AssignedWorkshopNotice rows={workshopAssignments.assignments} error={workshopAssignments.error} onRetry={()=>void workshopAssignments.refresh()} onOpen={screen=>{openPlaza();setPlazaEntry(screen)}} />
       {message ? <div className="notice">{message}</div> : null}
       {PINAL_SMS_PILOT_ACTIVE && county==="Pinal" && session && !session.user.phone && phoneSettingsOpen ? <section id="phone-sign-in-settings" className="phone-link-panel" aria-label="Link mobile phone">
         <strong>Add text-message sign-in</strong>

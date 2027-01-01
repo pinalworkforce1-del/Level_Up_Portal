@@ -9,6 +9,12 @@ assert.equal(paths.size,108);
 const hero=readFileSync(new URL('public/virtual-career-center/soft-skills-hero.webp',root));
 assert.equal(hero.subarray(0,4).toString(),'RIFF');
 assert.equal(hero.subarray(8,12).toString(),'WEBP');
+for(const name of ["lobby-classic.webp","lobby-immersive.webp"]){
+  const img=readFileSync(new URL("public/virtual-career-center/"+name,root));
+  assert.ok(img.length>100000);
+  assert.equal(img.subarray(0,4).toString(),"RIFF");
+  assert.equal(img.subarray(8,12).toString(),"WEBP");
+}
 for(const name of ["resume-101.html","interviews-101.html","soft-skills-101.html"]){
   const html=read("public/virtual-career-center/"+name);
   assert.match(html,/data-vcc-return/);
@@ -30,4 +36,11 @@ assert.match(read("src/OpportunityPlaza.tsx"),/event\.source!==frame/);
 assert.match(read("src/OpportunityPlaza.tsx"),/title: "Virtual Career Center"/);
 assert.match(read("src/OpportunityPlaza.tsx"),/event\.source === workshopFrame\.current\?\.contentWindow/);
 assert.match(read("src/App.tsx"),/plaza === "virtual-career-center" \? "resource"/);
-console.log("Virtual Career Center source, inline scripts, navigation and asset references passed.");
+const plaza=read("src/OpportunityPlaza.tsx");
+assert.match(plaza,/alternateWorld \? "lobby-classic\.webp" : "lobby-immersive\.webp"/);
+assert.match(plaza,/onClick=\{\(\) => setScreen\("workshops"\)\}/);
+assert.match(plaza,/if \(workshop\) \{ setScreen\("workshops"\); return; \}/);
+assert.match(plaza,/if \(workshopList\) \{ setScreen\("resource"\);/);
+assert.match(plaza,/type === "levelup-vcc-return"\) setScreen\("workshops"\)/);
+assert.match(plaza,/workshopList \? <section className="lu-vcc-workshops"/);
+console.log("Virtual Career Center lobby artwork, navigation, assignment bridge, and workshop assets passed.");

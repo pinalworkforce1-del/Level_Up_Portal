@@ -145,3 +145,18 @@ body:has(.lu-plaza[open]) { overflow: hidden; }
 .lu-assigned-heading h2{font-size:1.15rem;margin:0 0 4px}.lu-assigned-heading p{margin:0;font-size:.85rem;color:#b5cbe0}.lu-assigned-heading>span{color:#90e9ff;font-size:.8rem;font-weight:700}
 .lu-assigned-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;margin-top:12px}
 .lu-assigned-grid button{display:grid;gap:6px;text-align:left;padding:12px;color:#eaf5ff;background:#122c46;border:1px solid #3c667d;border-radius:9px;font:inherit;cursor:pointer}.lu-assigned-grid button:hover,.lu-assigned-grid button:focus-visible{border-color:#a4edff}.lu-assigned-grid button span{font-size:.78rem;color:#b3c7df}.lu-assigned-grid button b{font-size:.8rem;color:#a4edff}.lu-assigned-grid progress{width:100%;height:7px;accent-color:#60d9ed}.lu-vcc-assigned-tag{display:block;color:#a5f3fc!important;font-size:.8rem;font-weight:700}
+
+/* Virtual Career Center: shared stations, world-specific lobby backgrounds. */
+.lu-vcc-lobby-map .lu-vcc-station { min-width:118px; max-width:29%; padding:8px 14px; }
+.lu-vcc-lobby-map .lu-vcc-station strong { text-wrap:balance; }
+.lu-vcc-lobby-map .lu-vcc-station-workshops { border-color:#8ae5ff; box-shadow:0 0 15px #65ddff77,0 5px 18px #0009; }
+.lu-vcc-lobby-map .lu-plaza-soon { background:#101d35ee; border:1px solid #607190; color:#dce7f7; }
+.lu-vcc-lobby-map .lu-plaza-soon small { color:#c1cbe0; }
+.lu-vcc-lobby-map .lu-vcc-station-workshops:focus-visible { outline:3px solid #ffe477; outline-offset:3px; }
+.lu-vcc-lobby-map[data-artwork-missing="true"] .lu-vcc-station { max-width:none; }
+@media(max-width:760px) {
+  .lu-vcc-lobby-map .lu-vcc-station { min-width:0; max-width:34%; min-height:44px; padding:5px 7px; }
+  .lu-vcc-lobby-map .lu-vcc-station strong { font-size:clamp(.60rem,2.25vw,.8rem); }
+  .lu-vcc-lobby-map .lu-vcc-station small { font-size:.5rem; }
+  .lu-vcc-lobby-map[data-artwork-missing="true"] .lu-vcc-station { max-width:none; }
+}
