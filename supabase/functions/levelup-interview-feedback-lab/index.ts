@@ -1,18 +1,16 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const ALLOWED_ORIGIN = "https://pinalworkforce1-del.github.io";
+const ALLOWED_ORIGINS = new Set(["https://pinalworkforce1-del.github.io", "https://start.levelupcareers.org"]);
 const PROJECT_URL = Deno.env.get("SUPABASE_URL") || "https://dnijrzotfyvmmnmueknk.supabase.co";
 
-function respond(payload: unknown, status = 200) {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      "content-type": "application/json",
-      "cache-control": "no-store",
-      "access-control-allow-origin": ALLOWED_ORIGIN,
-      "vary": "Origin",
-    },
-  });
+function respondForOrigin(origin: string, payload: unknown, status = 200) {
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    "cache-control": "no-store",
+    "vary": "Origin",
+  };
+  if (ALLOWED_ORIGINS.has(origin)) headers["access-control-allow-origin"] = origin;
+  return new Response(JSON.stringify(payload), { status, headers });
 }
 
 const PILOT_QUESTIONS = [
@@ -58,12 +56,15 @@ type Feedback = {
 };
 
 Deno.serve(async (req) => {
+  const origin = req.headers.get("origin") || "";
+  const respond = (payload: unknown, status = 200) => respondForOrigin(origin, payload, status);
   if (req.method === "OPTIONS") {
-    if (req.headers.get("origin") !== ALLOWED_ORIGIN) return new Response(null, { status: 403 });
+    if (!ALLOWED_ORIGINS.has(origin)) return new Response(null, { status: 403 });
     return new Response(null, {
       status: 204,
       headers: {
-        "access-control-allow-origin": ALLOWED_ORIGIN,
+        "access-control-allow-origin": origin,
+        "vary": "Origin",
         "access-control-allow-methods": "POST,OPTIONS",
         "access-control-allow-headers": "authorization,apikey,content-type",
         "access-control-max-age": "600",
@@ -71,7 +72,7 @@ Deno.serve(async (req) => {
     });
   }
   if (req.method !== "POST") return respond({ error: "method_not_allowed" }, 405);
-  if (req.headers.get("origin") !== ALLOWED_ORIGIN) return respond({ error: "origin_not_allowed" }, 403);
+  if (!ALLOWED_ORIGINS.has(origin)) return respond({ error: "origin_not_allowed" }, 403);
 
   try {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || "";

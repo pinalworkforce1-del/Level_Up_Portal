@@ -7,6 +7,7 @@ const GAME_URL = import.meta.env.BASE_URL + "arcade/skill-swipe.html";
 const BASE = import.meta.env.BASE_URL + "opportunity-plaza/";
 const CAREER_BASE = import.meta.env.BASE_URL + "career-tree-next/";
 const WORKSHOP_BASE = import.meta.env.BASE_URL + "virtual-career-center/";
+const JACQUELINE_URL = CAREER_BASE + "ready-2-work/live-interview-pilot.html?source=virtual-career-center";
 const WORKSHOPS = [
   { id: "resume101", title: "Resume 101", description: "Build a focused résumé, highlight transferable skills and prepare a targeted action plan.", href: "resume-101.html", image: "assets/resume101/hero.png" },
   { id: "interview101", title: "Interview 101", description: "Prepare for interviews, practice STAR answers and work through six recorded questions.", href: "interviews-101.html", image: "assets/interview101/hero.png" },
@@ -196,6 +197,9 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
             const Icon = station.Icon;
             return station.id === "workshops" ?
               <button key={station.id} type="button" ref={workshopEntry} className="lu-plaza-spot lu-plaza-open lu-vcc-station lu-vcc-station-workshops" style={style} onClick={() => setScreen("workshops")} aria-label="Enter Workshop Center">
+                <Icon size={18} aria-hidden="true" /><strong>{station.title}</strong><small>OPEN NOW</small>
+              </button> : station.id === "interview" ?
+              <button key={station.id} type="button" className="lu-plaza-spot lu-plaza-open lu-vcc-station lu-vcc-station-interview" style={style} onClick={() => window.location.assign(JACQUELINE_URL)} aria-label="Practice a mock interview with Jacqueline">
                 <Icon size={18} aria-hidden="true" /><strong>{station.title}</strong><small>OPEN NOW</small>
               </button> :
               <div key={station.id} className="lu-plaza-spot lu-plaza-soon lu-vcc-station" style={style}>

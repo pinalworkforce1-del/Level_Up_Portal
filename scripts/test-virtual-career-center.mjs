@@ -44,3 +44,5 @@ assert.match(plaza,/if \(workshopList\) \{ setScreen\("resource"\);/);
 assert.match(plaza,/type === "levelup-vcc-return"\) setScreen\("workshops"\)/);
 assert.match(plaza,/workshopList \? <section className="lu-vcc-workshops"/);
 console.log("Virtual Career Center lobby artwork, navigation, assignment bridge, and workshop assets passed.");
+
+await import("./test-vcc-jacqueline.mjs");

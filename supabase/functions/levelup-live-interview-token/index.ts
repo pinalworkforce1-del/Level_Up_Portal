@@ -12,7 +12,7 @@ function interviewQuestionsFor(rawRole:string){
  const core=EARLY_CAREER_BANK.core;
  return [...core.slice(0,3),{id:"q4",text:selected.scenario,theme:EARLY_CAREER_BANK.scenario_theme},core[3]].map(q=>({id:q.id,text:q.text,theme:q.theme}));
 }
-const origins=new Set(["https://pinalworkforce1-del.github.io"]);
+const origins=new Set(["https://pinalworkforce1-del.github.io","https://start.levelupcareers.org"]);
 function response(body:unknown,status=200,origin=""){const headers:Record<string,string>={"content-type":"application/json","cache-control":"no-store","vary":"Origin"};if(origins.has(origin))headers["access-control-allow-origin"]=origin;return new Response(JSON.stringify(body),{status,headers})}
 Deno.serve(async req=>{
  const origin=req.headers.get("origin")||"";
@@ -47,7 +47,7 @@ Deno.serve(async req=>{
   const room=String(request?.room_name||"");
   if(!/^levelup-interview-pilot-[a-f0-9-]{36}$/.test(room))return response({error:"invalid_room"},400,origin);
   if(!serviceKey)return response({error:"ledger_unavailable"},503,origin);
-  const url=supa+"/rest/v1/levelup_interview_sessions?participant_id=eq."+encodeURIComponent(user.id)+"&room_name=eq."+encodeURIComponent(room)+"&select=status,feedback_status,ended_at,estimated_total_usd,ending_reason,feedback_ready,evidence_complete,feedback_json,required_questions,answer_evidence,transcript_json";
+  const url=supa+"/rest/v1/levelup_interview_sessions?participant_id=eq."+encodeURIComponent(user.id)+"&room_name=eq."+encodeURIComponent(room)+"&select=status,feedback_status,ended_at,estimated_total_usd,ending_reason,feedback_ready,evidence_complete,feedback_json,required_questions,answer_evidence,transcript_json,source_module";
   const result=await fetch(url,{headers:ledgerHeaders}).catch(()=>null);
   const rows=result?.ok?await result.json().catch(()=>[]):[];
   if(!result?.ok||!rows.length)return response({error:"session_not_found"},404,origin);
@@ -89,7 +89,7 @@ Deno.serve(async req=>{
  if(!serviceKey)return response({error:"ledger_unavailable"},503,origin);
  const room="levelup-interview-pilot-"+crypto.randomUUID();
  const occupation=String(request?.occupation||"first_job").slice(0,64);
-  const sourceModule=request?.source_module==="interview-arena"?"interview-arena":"interview-intelligence";
+  const sourceModule=request?.source_module==="interview-arena"?"interview-arena":request?.source_module==="virtual-career-center"?"virtual-career-center":"interview-intelligence";
  const questions=interviewQuestionsFor(occupation);
  if(!questions)return response({error:"unsupported_interview_role"},400,origin);
  const reservation=await fetch(supa+"/rest/v1/rpc/levelup_interview_reserve",{method:"POST",headers:ledgerHeaders,body:JSON.stringify({p_participant:user.id,p_room:room,p_occupation:occupation})}).catch(()=>null);
