@@ -15,10 +15,10 @@ const WORKSHOPS = [
 ] as const;
 
 const VCC_STATIONS = [
-  { id: "workshops", title: "Workshops", Icon: GraduationCap, immersive: [17, 46], classic: [17, 43] },
-  { id: "coach", title: "AI Career Coach", Icon: MessagesSquare, immersive: [18, 82], classic: [18, 81] },
-  { id: "interview", title: "Mock Interview", Icon: Video, immersive: [86, 42], classic: [86, 34] },
-  { id: "exploration", title: "Career Exploration", Icon: Compass, immersive: [84, 79], classic: [84, 78] },
+  { id: "workshops", title: "Workshops", Icon: GraduationCap, immersive: [16, 24], classic: [17, 18] },
+  { id: "coach", title: "AI Career Coach", Icon: MessagesSquare, immersive: [16, 75], classic: [17, 70] },
+  { id: "interview", title: "Mock Interview", Icon: Video, immersive: [86, 24], classic: [86, 18] },
+  { id: "exploration", title: "Career Exploration", Icon: Compass, immersive: [84, 80], classic: [84, 77] },
 ] as const;
 const CAREER_ACTIVITIES = [
   { title: "Discover Me", description: "Explore your interests with the O*NET Mini Interest Profiler.", href: "discover-me/", Icon: Compass },

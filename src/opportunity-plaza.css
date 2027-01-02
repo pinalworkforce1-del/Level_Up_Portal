@@ -155,7 +155,7 @@ body:has(.lu-plaza[open]) { overflow: hidden; }
 .lu-vcc-lobby-map .lu-vcc-station-workshops:focus-visible { outline:3px solid #ffe477; outline-offset:3px; }
 .lu-vcc-lobby-map[data-artwork-missing="true"] .lu-vcc-station { max-width:none; }
 @media(max-width:760px) {
-  .lu-vcc-lobby-map .lu-vcc-station { min-width:0; max-width:34%; min-height:44px; padding:5px 7px; }
+  .lu-vcc-lobby-map .lu-vcc-station { min-width:0; max-width:26%; min-height:44px; padding:5px 7px; }
   .lu-vcc-lobby-map .lu-vcc-station strong { font-size:clamp(.60rem,2.25vw,.8rem); }
   .lu-vcc-lobby-map .lu-vcc-station small { font-size:.5rem; }
   .lu-vcc-lobby-map[data-artwork-missing="true"] .lu-vcc-station { max-width:none; }

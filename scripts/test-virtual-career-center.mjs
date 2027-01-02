@@ -47,7 +47,12 @@ console.log("Virtual Career Center lobby artwork, navigation, assignment bridge,
 
 
 /* Career Exploration uses the same Career Tree modules from both entrances. */
-assert.match(plaza,/title: "Mock Interview"[^\n]*classic: \[86, 34\]/);
+assert.match(plaza,/title: "Workshops"[^\n]*classic: \[17, 18\]/);
+assert.match(plaza,/title: "Mock Interview"[^\n]*classic: \[86, 18\]/);
+assert.match(plaza,/title: "AI Career Coach"[^\n]*classic: \[17, 70\]/);
+assert.match(plaza,/title: "Career Exploration"[^\n]*classic: \[84, 77\]/);
+assert.match(plaza,/title: "Workshops"[^\n]*immersive: \[16, 24\]/);
+assert.match(plaza,/title: "Mock Interview"[^\n]*immersive: \[86, 24\]/);
 assert.match(plaza,/station\.id === "exploration" \?/);
 assert.match(plaza,/onClick=\{\(\) => setScreen\("lab"\)\} aria-label="Enter Career Exploration"/);
 assert.match(plaza,/if \(lab\) \{ setScreen\("resource"\);/);
