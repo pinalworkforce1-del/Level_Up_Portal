@@ -10,9 +10,9 @@
   const returnUrl = context ? new URL(root.href) : null;
   if (returnUrl) {
     returnUrl.searchParams.set('view', 'city');
-    if (context === 'plaza') returnUrl.searchParams.set('plaza', 'career-lab');
+    if (context === 'plaza') returnUrl.searchParams.set('plaza', 'career-exploration');
   }
-  const label = context === 'plaza' ? 'Opportunity Plaza' : 'Opportunity City';
+  const label = context === 'plaza' ? 'Career Exploration' : 'Opportunity City';
   const allowed = new Set(['discover-me', 'explore-careers', 'work-life-plan', 'my-path-forward']
     .map(name => new URL('career-tree-next/' + name + '/', root).pathname));
   window.LevelUpCareerEntry = Object.freeze({ context, returnUrl: returnUrl?.href || null });

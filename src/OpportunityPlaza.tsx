@@ -17,8 +17,8 @@ const WORKSHOPS = [
 const VCC_STATIONS = [
   { id: "workshops", title: "Workshops", Icon: GraduationCap, immersive: [17, 46], classic: [17, 43] },
   { id: "coach", title: "AI Career Coach", Icon: MessagesSquare, immersive: [18, 82], classic: [18, 81] },
-  { id: "interview", title: "Mock Interview", Icon: Video, immersive: [84, 48], classic: [84, 44] },
-  { id: "exploration", title: "Career Exploration", Icon: Compass, immersive: [84, 82], classic: [84, 81] },
+  { id: "interview", title: "Mock Interview", Icon: Video, immersive: [86, 42], classic: [86, 34] },
+  { id: "exploration", title: "Career Exploration", Icon: Compass, immersive: [84, 79], classic: [84, 78] },
 ] as const;
 const CAREER_ACTIVITIES = [
   { title: "Discover Me", description: "Explore your interests with the O*NET Mini Interest Profiler.", href: "discover-me/", Icon: Compass },
@@ -44,9 +44,9 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
   const dialog = useRef<HTMLDialogElement>(null);
   const arcadeEntry = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const labEntry = useRef<HTMLButtonElement>(null);
   const resourceEntry = useRef<HTMLButtonElement>(null);
   const workshopEntry = useRef<HTMLButtonElement>(null);
+  const explorationEntry = useRef<HTMLButtonElement>(null);
   const workshopFrame = useRef<HTMLIFrameElement>(null);
   const skillFrame = useRef<HTMLIFrameElement>(null);
   const rushFrame = useRef<HTMLIFrameElement>(null);
@@ -145,7 +145,8 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
     }
     if (workshop) { setScreen("workshops"); return; }
     if (workshopList) { setScreen("resource"); requestAnimationFrame(()=>workshopEntry.current?.focus()); return; }
-    const entry = lab ? labEntry : resource ? resourceEntry : arcadeEntry;
+    if (lab) { setScreen("resource"); requestAnimationFrame(()=>explorationEntry.current?.focus()); return; }
+    const entry = resource ? resourceEntry : arcadeEntry;
     setScreen("map");
     requestAnimationFrame(() => entry.current?.focus());
   }
@@ -154,13 +155,13 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
     onCancel={event => { event.preventDefault(); if (inDestination) leaveDestination(); else onClose(); }}>
     <div className="lu-plaza-header">
       <button type="button" className="lu-plaza-back" ref={back} onClick={inDestination ? leaveDestination : onClose}>
-        <ArrowLeft size={18} /> {workshop ? "Return to Workshops" : workshopList ? "Return to Virtual Career Center" : playingGame ? "Return to Arcade" : inDestination ? "Return to Plaza" : "Return to Opportunity City"}
+        <ArrowLeft size={18} /> {workshop ? "Return to Workshops" : (workshopList || lab) ? "Return to Virtual Career Center" : playingGame ? "Return to Arcade" : inDestination ? "Return to Plaza" : "Return to Opportunity City"}
       </button>
       <button type="button" className="lu-plaza-close" aria-label="Return to Opportunity City" onClick={onClose}><X size={22} /></button>
     </div>
     <div className="lu-plaza-content">
       <p className="lu-plaza-kicker">LEVEL UP · OPPORTUNITY CITY</p>
-      <h1 id="lu-plaza-title">{workshop ? workshop.title : resource ? "Virtual Career Center" : workshopList ? "Workshops" : playingRenegade ? "Resume Renegade" : playingSkill ? "Skill Swipe" : playingRush ? "Interview Rush" : playingPayday ? "Payday Power-Up" : arcade ? "ARCADE" : lab ? "Career Lab" : "Opportunity Plaza"}</h1>
+      <h1 id="lu-plaza-title">{workshop ? workshop.title : resource ? "Virtual Career Center" : workshopList ? "Workshops" : playingRenegade ? "Resume Renegade" : playingSkill ? "Skill Swipe" : playingRush ? "Interview Rush" : playingPayday ? "Payday Power-Up" : arcade ? "ARCADE" : lab ? "Career Exploration" : "Opportunity Plaza"}</h1>
       <p>{workshop ? "Practice at your own pace." : resource ? "Explore career services and practice your skills." : workshopList ? "Build practical career skills with self-paced workshops." : arcade ? "Play. Practice. Compete." : lab ? "Explore career possibilities and see how they could fit your life." : "Explore at your own pace. Play, practice and discover new opportunities."}</p>
       {screen === "map" ? <>
         <div className="lu-plaza-map" data-artwork-missing={missingArtwork}>
@@ -170,7 +171,7 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
             const [x,y] = alternateWorld ? destination.relaxed : destination.immersive;
             const style = { left: x + "%", top: y + "%" };
             return destination.id === "arcade" || destination.id === "lab" || destination.id === "resource" ?
-              <button type="button" key={destination.id} ref={destination.id === "arcade" ? arcadeEntry : destination.id === "lab" ? labEntry : resourceEntry} className={`lu-plaza-spot lu-plaza-open lu-plaza-spot-${destination.id}`} style={style} onClick={() => setScreen(destination.id === "arcade" ? "arcade" : destination.id === "lab" ? "lab" : "resource")} aria-label={`Enter ${destination.title}`}>
+              <button type="button" key={destination.id} ref={destination.id === "arcade" ? arcadeEntry : destination.id === "resource" ? resourceEntry : undefined} className={`lu-plaza-spot lu-plaza-open lu-plaza-spot-${destination.id}`} style={style} onClick={() => setScreen(destination.id === "arcade" ? "arcade" : destination.id === "lab" ? "lab" : "resource")} aria-label={destination.id === "lab" ? "Open Virtual Career Center career exploration" : `Enter ${destination.title}`}>
                 {destination.id === "arcade" ? <Gamepad2 size={18} /> : destination.id === "lab" ? <FlaskConical size={18} /> : <BriefcaseBusiness size={18} />} <strong>{destination.title}</strong><small>OPEN NOW</small>
               </button> :
               <div key={destination.id} className="lu-plaza-spot lu-plaza-soon" style={style}>
@@ -179,18 +180,18 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
           })}
         </div>
         <p className="lu-plaza-note">Optional destinations · Explore at your own pace.</p>
-      </> : lab ? <section className="lu-plaza-lab" aria-label="Career Lab activities">
+      </> : lab ? <section className="lu-plaza-lab" aria-label="Career Exploration activities">
         {CAREER_ACTIVITIES.map(({ title, description, href, Icon }) => <a key={href} className="lu-plaza-activity" href={CAREER_BASE + href + "?careerFrom=plaza"}>
           <Icon size={32} aria-hidden="true" />
           <h2>{title}</h2>
           <p>{description}</p>
           <span>Open activity <ArrowUpRight size={16} aria-hidden="true" /></span>
         </a>)}
-        <p className="lu-plaza-note">Explore any activity and return directly to Career Lab. Your existing activity progress is preserved.</p>
+        <p className="lu-plaza-note">Explore any activity and return directly to Career Exploration in the Virtual Career Center. Your existing activity progress is preserved.</p>
       </section> : resource ? <section className="lu-vcc-lobby" aria-label="Virtual Career Center destinations">
         <div className="lu-plaza-map lu-vcc-lobby-map" data-artwork-missing={missingLobbyArtwork}>
           {!missingLobbyArtwork && <img key={lobbyArtwork} src={lobbyArtwork} alt={alternateWorld ? "Classic Virtual Career Center lobby with a workshop classroom, career coach desk, mock interview station and career exploration displays." : "Immersive Virtual Career Center with a glowing workshop classroom, career coach desk, mock interview station, career exploration displays and waterfalls."} onError={() => setFailedArtwork(old => old.includes(lobbyArtwork) ? old : [...old, lobbyArtwork])} />}
-          {missingLobbyArtwork && <p className="lu-plaza-missing" role="status">Career Center artwork is unavailable. You can still access workshops.</p>}
+          {missingLobbyArtwork && <p className="lu-plaza-missing" role="status">Career Center artwork is unavailable. You can still access workshops, mock interviews and career exploration.</p>}
           {VCC_STATIONS.map(station => {
             const [x,y] = alternateWorld ? station.classic : station.immersive;
             const style = { left: x + "%", top: y + "%" };
@@ -200,6 +201,9 @@ export function OpportunityPlaza({ alternateWorld, initialScreen = "map", onClos
                 <Icon size={18} aria-hidden="true" /><strong>{station.title}</strong><small>OPEN NOW</small>
               </button> : station.id === "interview" ?
               <button key={station.id} type="button" className="lu-plaza-spot lu-plaza-open lu-vcc-station lu-vcc-station-interview" style={style} onClick={() => window.location.assign(JACQUELINE_URL)} aria-label="Practice a mock interview with Jacqueline">
+                <Icon size={18} aria-hidden="true" /><strong>{station.title}</strong><small>OPEN NOW</small>
+              </button> : station.id === "exploration" ?
+              <button key={station.id} type="button" ref={explorationEntry} className="lu-plaza-spot lu-plaza-open lu-vcc-station lu-vcc-station-exploration" style={style} onClick={() => setScreen("lab")} aria-label="Enter Career Exploration">
                 <Icon size={18} aria-hidden="true" /><strong>{station.title}</strong><small>OPEN NOW</small>
               </button> :
               <div key={station.id} className="lu-plaza-spot lu-plaza-soon lu-vcc-station" style={style}>
